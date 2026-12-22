@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Unclaimed</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="room"></canvas>
+  <div id="shelves"></div>
+  <div id="pipe" hidden><i></i></div>
+  <canvas id="heap"></canvas>
+  <div id="shade"></div>
+  <header id="bar">
+    <h1>UNCLAIMED</h1>
+    <button class="round" data-act="menu" aria-label="Settings">&#9881;</button>
+    <div id="count" aria-label="Things left"><span class="flaps"></span><em>things left</em></div>
+    <div class="chip" id="people" data-tip="People who have their things back. Each one raises all your pay by 3%."></div>
+    <div class="chip coin" id="coins" data-tip="Your pay. Spend it in the Stores."></div>
+    <div id="clock" data-tip="The office closes for good at six. The clock only moves when the pile does."></div>
+  </header>
+  <button id="dog" data-act="dog" hidden aria-label="Parcel the dog"><canvas></canvas><span></span></button>
+  <div id="hint"></div>
+  <aside id="panel">
+    <nav><button data-tab="desk">Desk</button><button data-tab="stores">Stores<b id="canbuy"></b></button><button data-tab="book">Book</button></nav>
+    <section id="tab-desk"><div id="boxes"></div><div id="long" hidden></div><h2 id="deskHead"></h2><div id="desk"></div></section>
+    <section id="tab-stores"></section>
+    <section id="tab-book"></section>
+  </aside>
+  <canvas id="fx"></canvas>
+  <div id="floats"></div>
+  <div id="claim"></div>
+  <div id="banner"></div>
+  <div id="toasts"></div>
+  <div id="card"></div>
+  <div id="ghost"></div>
+  <div id="modal"><div id="modalCard"></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

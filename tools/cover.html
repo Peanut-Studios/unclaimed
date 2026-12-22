@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- itch.io cover, 630x500. Rendered by tools/cover.mjs to itch/cover.png.
+     The game's own pile (game/js/scene.js) under one big lamp, with Parcel in front and the title over it. -->
+<base href="../game/">
+<style>
+  @font-face { font-family: 'Hammersmith One'; src: url('assets/fonts/HammersmithOne-Regular.ttf'); }
+  @font-face { font-family: 'Cabin'; src: url('assets/fonts/Cabin.ttf'); font-weight: 400 700; }
+  html, body { margin: 0; width: 630px; height: 500px; overflow: hidden; }
+  body { position: relative; background: #17534b; }
+  canvas { position: absolute; }
+  #heap { left: -31px; top: -23px; width: 960px; height: 540px; }
+  #room, #fx { display: none; }
+  h1 { position: absolute; left: 0; right: 0; top: 14px; margin: 0; text-align: center; font: 400 97px/100px 'Hammersmith One'; letter-spacing: 1px; color: #17322f; }
+  p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font: 700 23px/42px Cabin; color: #fff3cf; background: #c9402e; }
+</style></head>
+<body>
+<canvas id="back" width="1260" height="1000" style="left:0;top:0;width:630px;height:500px"></canvas>
+<canvas id="room"></canvas><canvas id="heap"></canvas><canvas id="fx"></canvas>
+<canvas id="dog" width="520" height="440" style="left:492px;top:352px;width:130px;height:110px"></canvas>
+<h1>UNCLAIMED</h1><p>5,000 lost things. Find out whose they were.</p>
+<script type="module">
+import { Game } from './js/logic.js';
+import { Scene } from './js/scene.js';
+import { drawDog } from './js/ui.js';
+await document.fonts.load('97px "Hammersmith One"'); await document.fonts.load('700 23px Cabin');
+const $ = (id) => document.getElementById(id);
+const g = $('back').getContext('2d'); g.scale(2, 2);
+g.fillStyle = '#f2b843'; g.fillRect(0, 0, 630, 500); g.fillStyle = '#f7c95f'; for (let i = 0; i < 24; i += 2) { const a = (i / 24) * Math.PI * 2; const b = ((i + 1) / 24) * Math.PI * 2; g.beginPath(); g.moveTo(315, 300); g.lineTo(315 + Math.cos(a) * 700, 300 + Math.sin(a) * 700); g.lineTo(315 + Math.cos(b) * 700, 300 + Math.sin(b) * 700); g.fill(); }
+g.fillStyle = '#17534b'; g.fillRect(0, 398, 630, 102); g.fillStyle = '#0f3f39'; g.beginPath(); g.ellipse(290, 456, 320, 34, 0, 0, 7); g.fill();
+const scene = new Scene({ room: $('room'), heap: $('heap'), fx: $('fx') }); scene.stillMode = true; scene.setGame(new Game(1)); scene.resize(1.7); scene.all = true; scene.frame(0);
+const d = $('dog').getContext('2d'); d.scale(-5, 5); d.translate(-104, 0); drawDog(d, 'sit');
+document.body.dataset.ready = '1';
+</script>
+</body></html>

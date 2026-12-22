@@ -1,0 +1,14 @@
+<!doctype html><body style="margin:0;background:#1c3f3c;color:#fff;font:10px sans-serif"><canvas id="c"></canvas><script type="module">
+import { THINGS, COLORS } from '/game/js/things.js'; import { makeSprite, drawPortrait, paintThing } from '/game/js/art.js';
+const q = new URLSearchParams(location.search); const c = document.getElementById('c'); const g = c.getContext('2d');
+if (q.get('w') === 'people') {
+  const o = Object.assign({}, await import('/game/js/owners-a.js'), await import('/game/js/owners-b.js'), await import('/game/js/owners-c.js'));
+  const all = Object.keys(o).filter((k) => /^D\d/.test(k)).flatMap((k) => o[k]); c.width = 15 * 100; c.height = 8 * 122;
+  all.forEach((p, i) => { g.save(); g.translate((i % 15) * 100, Math.floor(i / 15) * 122); g.scale(.48, .48); drawPortrait(g, p.face, p.color, p.sign); g.restore(); g.fillStyle = '#fff'; g.fillText(p.name, (i % 15) * 100 + 2, Math.floor(i / 15) * 122 + 116); });
+} else {
+  const keys = Object.keys(THINGS); const signs = ['anchor','bee','star','leaf','wave','cat','fish','moon','bell','feather','crown','snow','hare','sun','acorn','key','heart','rose','thistle','lantern']; const cs = Object.keys(COLORS);
+  const N = 15; const from = +q.get('from') || 0; const S = 104; c.width = N * S; c.height = Math.ceil((keys.length - from) / N) * (S + 12); 
+  keys.slice(from).forEach((k, i) => { const x = (i % N) * S; const y = Math.floor(i / N) * (S + 12); g.drawImage(makeSprite({ key: k, color: i % 5 ? cs[i % 8] : null, sign: i % 3 ? signs[i % 20] : null, tag: i % 4 === 1, plain: i }, .8), x, y); g.fillStyle = '#fff'; g.fillText(k, x + 4, y + S + 6); });
+}
+document.body.dataset.ready = '1';
+</script>
