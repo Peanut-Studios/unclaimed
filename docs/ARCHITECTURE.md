@@ -1,0 +1,20 @@
+# Architecture
+
+Rules (no DOM, run in Node): `owners-a/b/c.js` people and stories, `things.js` drawings and their sizes, `marks.js` who shows which mark, `data.js` numbers, `heap.js` the pile, `logic.js` the game, `bot.js` the players for tests, `rng.js`.
+Page: `art.js` sprites and portraits, `scene.js` canvases, `ui.js` HTML, `input.js` pointer, `audio.js`, `save.js`, `main.js` wiring.
+
+## Rules
+- `Game(seed)`: methods `startSweep(id)`, `sweep(x, y)`, `endSweep()`, `take(id, x, y, to)`, `move(id, to, x, y)`, `tie(box)`, `buy(id)`, `point(kind)`, `sniff(id)`, `finish()`, `tick(dt)`. `to` is `'desk'`, `'pile'`, `'long'` or a box number.
+- State changes only there. Every change emits events; the page reads them with `drain()`: grab, fall, shelved, tube, shelfUp, took, moved, putBack, deskFull, refused, boxReady, tangled, claimed, decade, longBox, lastBox, end, bought, pointed, tubeDry, dogOff, dogBack, dogReady, dogNothing.
+- `left` = 5,000 minus shelves minus boxes that went home. It always adds up, also after loading a save.
+- The pile is the same for everybody (fixed seed), so a save only stores what is gone and what tumbled.
+- `marks.js`: `FAIR` remembers the attempt that gave each decade a fair set of marks. After changing owners or marks the playtest prints the new number to put there.
+- The heap: coordinates are stage units (1280 x 720). `exposed(it)` says whether a hand can get at a thing. Things that lose their support fall and land on top; an unsupported thing must wake whatever rested on it, or old things surface.
+
+## Drawing
+- Three canvases: room (repainted when a shelf or the sky changes), heap (only the patches that changed), fx (things in the air, armful, lamp; only the used part is cleared).
+- `scene.wake()` asks for frames; they stop by themselves when nothing moves. There is no permanent loop. Fast screens draw an even share of their frames. Pixel ratio is capped at 1.7.
+- itch.io covers the top right corner of the page with its own buttons, so nothing you need is up there.
+
+## Test hooks
+`window.__pw`: `game`, `app`, `advance(seconds)`, `still(on)` (no animation, no drawing), `settle()`, `sync()`, `use(game)`, `saver`, `audio`. URL: `?new`, `?seed=`, `?manual`. Page hooks: `data-act`, `data-tab`, `data-thing`, `data-box`, `data-shelf`.
