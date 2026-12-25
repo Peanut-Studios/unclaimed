@@ -154,10 +154,10 @@ export class Saver {
       const bin = atob(String(code).trim().replace(/\s+/g, ''));
       const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
       rec = JSON.parse(new TextDecoder().decode(bytes));
-    } catch { throw new Error('That code does not look like a Unclaimed save.'); }
+    } catch { throw new Error('That code does not look like an Unclaimed save.'); }
     const data = rec && rec.game ? rec.game : rec; // also accept a bare game JSON
     let game;
-    try { game = Game.fromJSON(data); } catch { throw new Error('That code does not look like a Unclaimed save.'); }
+    try { game = Game.fromJSON(data); } catch { throw new Error('That code does not look like an Unclaimed save.'); }
     return { game, savedAt: Number.isFinite(rec.savedAt) ? rec.savedAt : Date.now() };
   }
 }

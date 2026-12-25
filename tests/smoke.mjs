@@ -56,7 +56,9 @@ const play = (until, max) => page.evaluate(([goal, ms]) => {
     else if (a.act === 'sniff') { press(held(a.id)); press(q('#dog')); bot.scent(g, a.id, g.dog.trip > 0 ? g.dog.id : undefined); }
     else if (a.act === 'move' || a.act === 'take') {
       const from = a.act === 'take' ? [a.x, a.y] : mid(held(a.id));
-      const under = a.act === 'take' ? __pw.app.input.aim(...from) : null; if (under && under.id !== a.id) { g.take(a.id, a.x, a.y, a.to); __pw.sync(); done.byRule++; } // something lies half over it: a person would point beside the middle
+      const input = __pw.app.input; const under = a.act === 'take' ? input.aim(...from) : null; const glow = under && under.tagged < 0 ? input.glow(...from) : null;
+      if (glow && glow.id === a.id && a.to === 'desk') { at('pointermove', ...from); at('pointerdown', ...from); at('pointerup', ...from); done.glow = (done.glow || 0) + 1; }
+      else if (under && under.id !== a.id) { g.take(a.id, a.x, a.y, a.to); __pw.sync(); done.byRule++; } // something lies half over it: a person would point beside the middle
       else { const to = place(a.to); at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); at('pointermove', ...to); at('pointerup', ...to); }
     }
     if (g.up.tube && g.tubeDry) { const n = g.shelves.map((_, k) => g.heap.items.filter((it) => it.kind === k && g.heap.exposed(it)).length); press(q(`[data-shelf="${n.indexOf(Math.max(...n))}"]`)); done.point++; g.tubeDry = false; }
@@ -85,9 +87,19 @@ await leg(2500); await look('13-middle');
   await page.evaluate((s) => { __pw.use(__pw.Game.fromJSON(JSON.parse(s))); __pw.still(true); }, saved);
 }
  await leg(900);
+{ // the lamp never gets in the way of a sweep: whatever plain thing lies on top is what a press and drag picks up
+  const r = await page.evaluate(() => { const g = __pw.game; const save = JSON.stringify(g.toJSON()); const fresh = new __pw.Game(3); fresh.up.lamp = 4; __pw.use(fresh); const { input } = __pw.app; const heap = document.getElementById('heap'); const s = document.getElementById('stage').getBoundingClientRect(); let tried = 0; let bad = 0; let glows = 0;
+    const send = (type, x, y) => heap.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x + s.left, clientY: y + s.top, button: 0 }));
+    for (let x = 140; x < 720; x += 24) for (let y = 330; y < 660; y += 24) { const it = fresh.heap.topAt(x, y); if (!it || it.kind < 0 || fresh.heap.tagAt(x, y)) continue; tried++; if (input.glow(x, y)) glows++; send('pointerdown', x, y); send('pointermove', x + 9, y); if (!input.sweeping || !fresh.hand || fresh.hand.kinds[0] !== it.kind) bad++; if (fresh.hand) { const ids = fresh.hand.ids; fresh.hand = null; input.sweeping = false; for (const id of ids) { const o = fresh.item(id); fresh.heap.drop(id, o.x, o.y); } } input.cancel(); }
+    __pw.use(__pw.Game.fromJSON(JSON.parse(save))); return { tried, bad, glows }; }); console.log(`sweeps under the lamp: ${r.tried} tried, ${r.glows} of them on a glow, ${r.bad} failed`); ok(r.tried > 60 && r.glows > 5 && !r.bad, 'the lamp never blocks a sweep');
+}
 await page.evaluate(() => __pw.still(false)); await page.mouse.move(430, 610); await pause(200); await shot('14-lamp'); await page.evaluate(() => __pw.still(true));
 await leg(12); await look('15-last-box'); ok((await state()).people === 120, 'all 120 people came');
-await page.click('[data-act=finish]'); await pause(150); await shot('16-passenger'); for (let i = 0; i < 3; i++) await page.click('[data-act=endNext]'); await pause(100); await shot('17-ending'); ok((await state()).ended && (await state()).left === 0, 'the night ends with nothing on the floor');
+await page.click('[data-act=finish]'); await pause(150); await shot('16-passenger');
+{ // a reload in the middle of the ending does not lose it
+  const again = await open('?manual', { context: page.context() }); await again.click('[data-act=begin]'); await pause(100); ok(await again.isVisible('#modal.end [data-act=endNext]'), 'after a reload the ending starts again'); await again.close();
+}
+for (let i = 0; i < 3; i++) await page.click('[data-act=endNext]'); await pause(100); await shot('17-ending'); await page.click('#modal [data-act=closeModal]'); ok(await page.isVisible('[data-act=again]'), 'the ending can be read again'); await page.click('[data-tab=stores]'); await pause(80); await shot('22-stores-done'); ok(await page.evaluate(() => [...document.querySelectorAll('.up')].every((u) => u.scrollHeight <= u.clientHeight + 1)), 'every tool keeps its text in its own row'); await page.click('[data-tab=desk]'); ok((await state()).ended && (await state()).left === 0, 'the night ends with nothing on the floor');
 console.log('moves by mouse', JSON.stringify(await page.evaluate(() => window.done))); await page.close();
 
 // ------------------------------------------------ a phone on its side, by touch

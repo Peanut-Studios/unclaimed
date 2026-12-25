@@ -1,7 +1,7 @@
 // The pile: where 5,000 things lie, what is on top, and how it slumps when something is taken out.
 // Pure geometry in stage units (the stage is 1280 x 720). No DOM. Same seed, same pile.
 import { TOTAL, KINDS, COMMON_WEIGHT, DECADES } from './data.js';
-import { THINGS as SHAPES } from './things.js';
+import { THINGS as SHAPES, tagSpot } from './things.js';
 import { THINGS as TAGGED, lookOf } from './marks.js';
 import { COLORS } from './things.js';
 import { makeRng } from './rng.js';
@@ -91,6 +91,18 @@ export class Heap {
     const c = this.cells[cy * COLS + cx]; // things are only ever placed on top, so each cell is already in order
     for (let i = c.length - 1; i >= 0; i--) if (this.covers(c[i], x, y, grow)) return c[i];
     return null;
+  }
+
+  // The thing whose paper tag is on top at a point, or null. A tag sticks out from its thing, and people click the tag.
+  tagAt(x, y) {
+    let best = null; const top = this.topAt(x, y);
+    for (const id of this.near(x - 24, y - 24, x + 24, y + 24)) { const it = this.items[id]; if (it.tagged >= 0 && (!best || it.z > best.z) && (!top || it.z >= top.z) && this.onTag(it, x, y)) best = it; }
+    return best;
+  }
+
+  onTag(it, x, y) {
+    const [tx, ty] = tagSpot(it.look.key); const dx = (x - it.x) / it.size; const dy = (y - it.y) / it.size; const px = dx * it.cos + dy * it.sin - tx - 3; const py = -dx * it.sin + dy * it.cos - ty + 2;
+    const a = px * Math.cos(0.5) + py * Math.sin(0.5); const b = -px * Math.sin(0.5) + py * Math.cos(0.5); return a > -1 && a < 31 && b > -11 && b < 9;
   }
 
   // Can a hand get at it: its middle or two of four points around the middle are on top.

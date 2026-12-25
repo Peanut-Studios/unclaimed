@@ -39,7 +39,9 @@ const rng = makeRng(1911);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // All tagged things, in owner order, then the Passenger's twelve (one per decade).
 export const THINGS = DECADES.flatMap((d, i) => assign(i));
-THINGS.forEach((t) => { t.date = `${rng.int(1, 28)} ${rng.pick(MONTHS)} ${DECADES[t.decade].year + rng.int(0, t.decade ? 9 : 5)}`; });
+// Nothing is handed in before the line opened (1911), or before a year that its owner's story or things speak of.
+function since(o) { const { year } = DECADES[o.decade]; const told = [...`${o.story} ${o.things.map((t) => t[2]).join(' ')}`.matchAll(/\b(?:19|20)\d\d\b/g)].map((m) => Number(m[0]) - year).filter((n) => n >= 0 && n <= 9); return Math.min(9, Math.max(year === 1910 ? 1 : 0, ...told.map((n) => n + 1))); }
+THINGS.forEach((t) => { const from = since(OWNERS[t.owner]); t.date = `${rng.int(1, 28)} ${rng.pick(MONTHS)} ${DECADES[t.decade].year + from + (rng.int(0, t.decade ? 9 : 5) % ((t.decade ? 10 : 6) - from))}`; });
 PASSENGER.things.forEach(([key, name, text], n) => THINGS.push({ key, name, text, owner: PASSENGER_ID, n, decade: n, marks: ['m'], date: null }));
 THINGS.forEach((t, id) => { t.id = id; });
 

@@ -18,3 +18,7 @@ Page: `art.js` sprites and portraits, `scene.js` canvases, `ui.js` HTML, `input.
 
 ## Test hooks
 `window.__pw`: `game`, `app`, `advance(seconds)`, `still(on)` (no animation, no drawing), `settle()`, `sync()`, `use(game)`, `saver`, `audio`. URL: `?new`, `?seed=`, `?manual`. Page hooks: `data-act`, `data-tab`, `data-thing`, `data-box`, `data-shelf`.
+
+## Saves and pointing
+- Saved since PR 5: `endSeen` (the ending was read to its last page) and `fumbled` (owners who lost the first-try bonus). Boxes no longer count tries.
+- `Input.aim(x, y)` returns only what lies open on top; `Input.glow(x, y)` the buried tag glowing there. A press on a glow takes it on release, or becomes a sweep once it moves 6 px.
