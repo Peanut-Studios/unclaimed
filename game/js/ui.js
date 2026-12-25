@@ -14,7 +14,7 @@ const PILES = [['y', 'Years'], ['c', 'Colour'], ['m', 'Sign'], ['i', 'Initials']
 const QUESTION = { d: 'ten years', c: 'colours', m: 'signs', i: 'initials', s: 'stations' };
 
 export class UI {
-  constructor(game) { this.game = game; this.tab = 'desk'; this.sel = null; this.icons = new Map(); this.year = 0; this.face = null; this.shownLeft = -1; this.res = 1.6; this.pileBy = 'y'; this.shut = new Set(); }
+  constructor(game) { this.game = game; this.tab = 'desk'; this.sel = null; this.icons = new Map(); this.year = 0; this.face = null; this.shownLeft = -1; this.res = 1.6; this.pileBy = 'y'; this.shut = new Set(); this.order = []; this.steady = false; }
 
   // A thing's picture as its own small canvas. Drawn once, then copied.
   icon(look, size) {
@@ -41,7 +41,7 @@ export class UI {
   shelves() {
     const root = $('shelves'); if (!root.children.length) KINDS.forEach((k, i) => { const r = SHELF(i); const b = el('button', '', '<span></span>'); b.dataset.shelf = i; b.setAttribute('aria-label', `${k.name} shelf`); b.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; root.append(b); });
     const g = this.game; root.classList.toggle('tube', g.up.tube > 0);
-    KINDS.forEach((k, i) => { const b = root.children[i]; const l = g.shelfLevel(i); const next = RULES.shelfMarks.find((m) => g.shelves[i] < m) || g.shelfTotal[i]; this.text(b.firstElementChild, `${k.name}<b>${g.shelves[i]}</b>`); b.dataset.tip = `<b>${k.name}</b>: ${g.shelves[i]} of ${g.shelfTotal[i]}.<br>${l ? `Pays ${Math.round(l * RULES.shelfBonus * 100)}% more. ` : ''}${g.shelves[i] < g.shelfTotal[i] ? `20% more at ${next}.` : 'The shelf is full.'}${!g.up.tube ? '' : g.tubeKind !== i ? '<br>Click to point the tube here.' : g.tubeDry ? '<br>The tube points here, but none lie on top right now.' : '<br>The tube points here.'}`; }); this.fresher();
+    KINDS.forEach((k, i) => { const b = root.children[i]; const l = g.shelfLevel(i); const next = RULES.shelfMarks.find((m) => g.shelves[i] < m) || g.shelfTotal[i]; this.text(b.firstElementChild, `${k.name}<b>${g.shelves[i]}</b>`); b.dataset.tip = `<b>${k.name}</b>: ${g.shelves[i]} of ${g.shelfTotal[i]}.<br>${l ? `Pays ${Math.round(l * RULES.shelfBonus * 100)}% more. ` : ''}${g.shelves[i] < g.shelfTotal[i] ? `20% more at ${next}.` : 'The shelf is full.'}${!g.up.tube ? '' : g.tubeKind !== i ? '<br>Click to point the tube here.' : g.tubeDry ? '<br>The tube waits: only tagged things lie on top.' : '<br>The tube takes these first.'}`; }); this.fresher();
   }
   // Keeps a shelf's note right while the pointer rests on it.
   fresher() { const b = document.querySelector('#shelves button:hover'); if (b && this.cardId !== null && $('card').classList.contains('tip')) { this.cardId = b.dataset.tip; $('card').innerHTML = b.dataset.tip; } }
@@ -58,26 +58,29 @@ export class UI {
   deskTab() {
     const g = this.game; const boxes = $('boxes'); boxes.classList.toggle('many', g.boxes.length > 4);
     boxes.replaceChildren(...g.boxes.map((b, i) => {
-      const e = el('div', `box${b.things.length === BOX ? ' ready' : b.things.length ? '' : ' empty'}`); e.dataset.box = i; const slots = el('div', 'slots'); for (let n = 0; n < BOX; n++) { const s = el('div', 'slot'); if (b.things[n] !== undefined) { const t = this.thingEl(b.things[n], 52, false); s.append(t); } slots.append(s); } e.append(slots, this.labelEl(b.things));
-      if (b.things.length === BOX) { const t = el('button', 'tie', 'Tie it up'); t.dataset.act = 'tie'; t.dataset.i = i; e.append(t); } return e;
+      const wrong = b.things.length > 1 && !!g.clash(b.things); const e = el('div', `box${b.things.length === BOX ? ' ready' : ''}${wrong ? ' wrong' : ''}`); e.dataset.box = i; const slots = el('div', 'slots'); for (let n = 0; n < BOX; n++) { const s = el('div', 'slot'); if (b.things[n] !== undefined) { const t = this.thingEl(b.things[n], 44, false); s.append(t); } slots.append(s); }
+      if (b.things.length) { const full = b.things.length === BOX; const t = el('button', full ? 'tie' : 'tip-out', full ? 'Tie it up' : 'Empty'); t.dataset.act = full ? 'tie' : 'tipOut'; t.dataset.i = i; slots.append(t); } e.append(slots, this.labelEl(b.things)); return e;
     }));
     const long = $('long'); long.hidden = !g.longSeen && !g.ended; if (g.ended) { const b = el('button', '', 'Who was at the window?'); b.dataset.act = 'again'; b.style.cssText = 'width:100%;margin:2px 0'; long.replaceChildren(b); } else if (g.longSeen) { const s = el('div', 'slots'); for (let n = 0; n < PASSENGER.things.length; n++) { const q = el('div', 'slot'); if (g.long[n] !== undefined) q.append(this.thingEl(g.long[n], 34, false)); s.append(q); } const p = el('p', '', g.longReady ? '' : g.long.length >= 12 ? 'All twelve. He will come when the floor is clear.' : 'Things with a lantern. No name, no date. Keep them here.'); long.replaceChildren(p, s); if (g.longReady) { const b = el('button', '', 'Open the window'); b.dataset.act = 'finish'; b.style.cssText = 'width:100%;margin-bottom:5px'; long.prepend(b); } }
     this.piles();
   }
 
   // The desk never fills. It is laid out by ten years, newest first, and inside those in little piles by the chosen mark.
+  // While the pointer is over the panel a thing that leaves keeps its place empty, so nothing slides under the hand.
   piles() {
     const g = this.game; this.text($('deskHead'), `The desk<span>${g.desk.length ? `${g.desk.length} tagged thing${g.desk.length > 1 ? 's' : ''}` : ''}</span>`);
-    const sort = $('sort'); sort.hidden = g.desk.length < 5; if (!sort.children.length) { sort.append('Piles by'); for (const [k, name] of PILES) { const b = el('button', '', name); b.dataset.act = 'pileBy'; b.dataset.k = k; sort.append(b); } } for (const b of sort.querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === this.pileBy);
-    const parts = []; const tagged = g.desk.map((id) => [id, g.thing(id)]); const lantern = tagged.filter(([, t]) => t.owner === PASSENGER_ID);
+    const sort = $('sort'); if (g.desk.length > 4) this.sorts = true; sort.hidden = !this.sorts; if (!sort.children.length) { sort.append('Piles by'); for (const [k, name] of PILES) { const b = el('button', '', name); b.dataset.act = 'pileBy'; b.dataset.k = k; sort.append(b); } } for (const b of sort.querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === this.pileBy);
+    const here = new Set(g.desk); const kept = this.steady ? this.order : []; this.order = [...kept, ...g.desk.filter((id) => !kept.includes(id))];
+    const parts = []; const tagged = this.order.map((id) => [id, g.thing(id)]); const lantern = tagged.filter(([, t]) => t.owner === PASSENGER_ID);
     const years = DECADES.map((d, i) => [d.name, i, tagged.filter(([, t]) => t.decade === i && t.owner !== PASSENGER_ID)]); if (lantern.length) years.unshift(['No date', -1, lantern]);
     for (const [name, i, list] of years) {
-      if (!list.length) continue; const shut = this.shut.has(i); const head = el('button', 'year', `<b>${shut ? '&#9656;' : '&#9662;'}</b> ${name}<small>${list.length}</small>`); head.dataset.act = 'fold'; head.dataset.i = i; head.setAttribute('aria-expanded', !shut); parts.push(head); if (shut) continue;
+      if (!list.length) continue; const shut = this.shut.has(i); const head = el('button', 'year', `<b>${shut ? '&#9656;' : '&#9662;'}</b> ${name}<small>${list.filter(([id]) => here.has(id)).length}</small>`); head.dataset.act = 'fold'; head.dataset.i = i; head.setAttribute('aria-expanded', !shut); parts.push(head); if (shut) continue;
       const by = new Map(); for (const [id, t] of list) { const v = this.pileBy === 'y' ? '' : shown(t)[this.pileBy] || ''; if (!by.has(v)) by.set(v, []); by.get(v).push(id); }
-      const row = el('div', 'piles'); for (const [v, ids] of [...by].sort((a, b) => !a[0] - !b[0] || (a[0] < b[0] ? -1 : 1))) { const p = el('div', 'pile'); if (this.pileBy !== 'y') p.append(this.pileName(v)); const things = el('div', 'things'); for (const id of ids) { const s = el('div', 'slot'); s.append(this.thingEl(id, 58, true)); things.append(s); } p.append(things); row.append(p); } parts.push(row);
+      const row = el('div', 'piles'); for (const [v, ids] of [...by].sort((a, b) => !a[0] - !b[0] || (a[0] < b[0] ? -1 : 1))) { const p = el('div', 'pile'); if (this.pileBy !== 'y') p.append(this.pileName(v)); const things = el('div', 'things'); for (const id of ids) { const s = el('div', here.has(id) ? 'slot' : 'slot gone'); if (here.has(id)) s.append(this.thingEl(id, 58, true)); things.append(s); } p.append(things); row.append(p); } parts.push(row);
     }
     if (!parts.length) parts.push(el('p', 'none', 'Click a tagged thing in the pile and it lands here. There is always room.')); $('desk').replaceChildren(...parts); this.arrows();
   }
+  settle() { this.steady = false; if (this.order.length !== this.game.desk.length) this.piles(); }
   pileName(v) { const e = el('span', 'name'); if (!v) e.textContent = 'not shown'; else if (this.pileBy === 'c') { const c = el('i', 'sw'); c.style.background = COLORS[v]; e.append(c, v); } else if (this.pileBy === 'm') e.append(this.signIcon(v), SIGN_NAMES[v]); else e.textContent = v; return e; }
   // Scrolls the desk so that a thing can be seen.
   reveal(id) { const t = $('desk').querySelector(`[data-thing="${id}"]`); if (t && this.tab === 'desk') t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -124,9 +127,9 @@ export class UI {
   hideCard() { if (this.cardId !== null) { this.cardId = null; $('card').className = ''; } }
 
   claim(e) {
-    const o = OWNERS[e.owner]; const c = $('claim'); const m = el('div', '', `<h2>${esc(o.name)}</h2><em>${esc(o.trade)}, ${esc(o.station)}, ${DECADES[o.decade].name}</em><p>${esc(o.story)}</p>`); const f = el('footer', '', `<b>+${fmt(e.tip)} coins${e.first ? '<small>Right the first time: half as much again</small>' : '<small class="no">Tied up wrongly once: no bonus for the first try</small>'}</b>`); if (e.all) f.append(el('b', 'all', `+${fmt(e.all.gift)} coins<small>The last of the ${DECADES[e.all.decade].name}: all ten came</small>`)); const b = el('button', '', 'Goodnight'); b.dataset.act = 'closeClaim'; f.append(b); m.append(f); c.replaceChildren(this.portrait(o, 1.8), m); c.classList.add('on');
+    const o = OWNERS[e.owner]; const c = $('claim'); const m = el('div', '', `<h2>${esc(o.name)}</h2><em>${esc(o.trade)}, ${esc(o.station)}, ${DECADES[o.decade].name}</em><p>${esc(o.story)}</p>`); const f = el('footer', '', `<b>+${fmt(e.tip)} coins${e.first ? '<small>Right the first time: half as much again</small>' : '<small class="no">Tied up wrongly once: no bonus for the first try</small>'}</b>`); if (e.all) f.append(el('b', 'all', `+${fmt(e.all.gift)} coins<small>The last of the ${DECADES[e.all.decade].name}: all ten came</small>`)); const b = el('button', '', 'Goodnight'); b.dataset.act = 'closeClaim'; f.append(b); m.append(f); c.replaceChildren(this.portrait(o, 1.8), m); c.classList.add('on'); $('toasts').classList.add('low');
   }
-  closeClaim() { $('claim').classList.remove('on'); if (this.after) { const f = this.after; this.after = null; f(); } }
+  closeClaim() { $('claim').classList.remove('on'); $('toasts').classList.remove('low'); if (this.after) { const f = this.after; this.after = null; f(); } }
   get claimOpen() { return $('claim').classList.contains('on'); }
 
   banner(title, sub) { const b = $('banner'); b.innerHTML = `<div>${title}<small>${sub}</small></div>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
@@ -136,7 +139,7 @@ export class UI {
   // One line at the bottom until the player has done each thing once.
   hint() {
     const g = this.game; const lines = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', 'Point at things to read them. Drag what belongs to <b>one person</b> into a box.', 'Everybody left <b>four things</b> in the same ten years. Two tags can agree by chance. <b>Three never do.</b>'];
-    let t = lines[g.step] || ''; if (g.step >= 1 && !Object.values(g.up).some(Boolean) && UPGRADES.some((u) => g.canBuy(u.id)) && this.tab !== 'stores') t = 'You have been paid. Open the <b>Stores</b> for bigger hands.'; this.text($('hint'), t);
+    let t = lines[g.step] || ''; if (g.step >= 1 && !Object.values(g.up).some(Boolean) && UPGRADES.some((u) => g.canBuy(u.id)) && this.tab !== 'stores') t = 'You have been paid. Open the <b>Stores</b> for bigger hands.'; if (!t && !this.quick && g.peopleDone > 1 && g.peopleDone < 8) t = 'Quicker: <b>double-click</b> a thing on the desk to send it to the box you used last.'; this.text($('hint'), t);
   }
 
   // ---------------------------------------------------------------- the dog

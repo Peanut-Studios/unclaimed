@@ -16,7 +16,7 @@ const scene = new Scene({ room: $('room'), heap: $('heap'), fx: $('fx') }); app.
 app.firstTouch = () => audio.start(); app.select = (id) => { if (ui.sel === id) return; ui.sel = id; ui.deskTab(); };
 app.sniff = (id) => { const g = app.game; if (!g.up.dog || g.dog.trip > 0) return; if (g.dog.rest > 0) ui.toast('Parcel is having a rest.'); else { g.sniff(id); app.select(null); app.sync(); } };
 
-function use(game) { app.game = game; input.hover = null; ui.hideCard(); ui.game = game; ui.sel = null; ui.shownLeft = -1; ui.face = null; ui.pose = null; scene.setGame(game); ui.all(); }
+function use(game) { app.game = game; input.hover = null; ui.hideCard(); ui.game = game; ui.sel = null; ui.shownLeft = -1; ui.order = []; ui.sorts = false; ui.face = null; ui.pose = null; scene.setGame(game); ui.all(); }
 
 // ---------------------------------------------------------------- events from the rules
 const REFUSED = { long: 'That box is kept for somebody else. Only things with a lantern go in.', boxFull: 'That box already has four things in it.', lantern: 'A lantern thing. It goes in the long box with the others.' };
@@ -32,21 +32,21 @@ const on = {
     S.shelves = true;
   },
   tube(e) { audio.play('tube', 0.5); e.ids.forEach((id, i) => { const it = app.game.item(id); scene.mark(it, ...e.from[i]); scene.fly(it, { from: e.from[i], to: [shelfAt(it.kind)[0], 82], wait: i * 0.02, dur: 0.4, arc: 20, spin: 3, grow: 0.4, done: () => scene.shelveShown(it.kind, 1) }); }); },
-  shelfUp(e, S) { audio.play('shelfUp', 0.6); ui.toast(`${KINDS[e.kind].name} now pay ${e.level * 20}% more`); S.shelves = true; },
+  shelfUp(e, S) { S.shelves = true; if (app.game.shelves[e.kind] === app.game.shelfTotal[e.kind]) return; audio.play('shelfUp', 0.6); ui.toast(`${KINDS[e.kind].name} now pay ${e.level * 20}% more`); },
   took(e, S) { const it = app.game.item(e.id); scene.mark(it); audio.play('paper'); S.desk = true; ui.fresh = e.id; if (e.how === 'hand' && !input.skipFly && ui.tab !== 'desk') ui.showTab('desk'); if (e.how !== 'hand' || !input.skipFly) (S.flyTo = S.flyTo || []).push({ it, from: e.how === 'dog' ? [60, 540] : [it.x, it.y] }); const i = e.how === 'sweep' ? null : app.game.thing(e.id).owner === PASSENGER_ID ? -1 : it.decade; if (i !== null) ui.shut.delete(i); },
-  moved(e, S) { audio.play('place', 0.8); ui.fresh = e.id; S.desk = true; },
+  moved(e, S) { if (typeof e.to === 'number') input.box = e.to; audio.play('place', 0.8); ui.fresh = e.id; S.desk = true; },
   putBack(e, S) { audio.play('back', 0.8); scene.mark(app.game.item(e.id)); S.desk = true; },
   refused(e) { audio.play('no'); ui.toast(REFUSED[e.why], true); },
   boxReady() { audio.play('ready', 0.8); },
-  tangled(e, S) { audio.play('tangled'); S.desk = true; S.shake = e.box; ui.toast(ui.clashText(e.clash), true); },
+  tangled(e, S) { audio.play('tangled'); S.desk = true; S.shake = e.box; ui.toast(`${ui.clashText(e.clash)}${e.lost ? ' No first-try bonus for them now.' : ''}`, true); },
   claimed(e, S) { audio.play('claim'); S.claim = e; S.desk = true; S.shelves = true; S.save = true; if (ui.tab === 'book') ui.book(); },
   // The bonus stands on the last person's card; the banner waits until that card is closed.
   decade(e, S) { audio.play('decade', 0.9); scene.passTrain(); S.claim.all = e; ui.after = () => ui.banner(`The ${DECADES[e.decade].name} have gone home`, `All ten people came. +${fmt(e.gift)} coins`); },
   longBox(e, S) { S.desk = true; ui.toast('A lantern, and no date. Things like this go in a box of their own.'); },
   lastBox(e, S) { S.desk = true; ui.showTab('desk'); audio.play('shelfUp'); ui.toast('The floor is clear. There is somebody at the window.'); },
   end(e, S) { S.desk = true; audio.play('end'); ui.ending(0); saver.save(app.game); },
-  bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Buried tags glow now, the newest years first. Click a glow to pull it out.'); },
-  pointed(e, S) { audio.play('tick'); told = -1; S.shelves = true; ui.pipe(); }, tubeDry(e, S) { ui.pipe(); S.shelves = true; if (e.dry && told !== e.kind) { told = e.kind; ui.toast(`No more ${KINDS[e.kind].name.toLowerCase()} on top. Click another shelf for the tube.`); } },
+  bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes first. It moves on by itself.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Your pointer is the lamp now. Move it over the pile: buried tags glow. Click one to pull it out.'); },
+  pointed(e, S) { S.shelves = true; ui.pipe(); if (!e.auto) audio.play('tick'); else if (!told) { told = true; ui.toast(`No more ${KINDS[e.from].name.toLowerCase()} on top. The tube has moved on to ${KINDS[e.kind].name.toLowerCase()}.`); } }, tubeDry(e, S) { ui.pipe(); S.shelves = true; },
   dogOff() { audio.play('dogOff'); ui.dog(); }, dogReady() { ui.dog(); audio.play('dog', 0.35); }, dogNothing() { audio.play('no'); ui.toast('Parcel looks at you. The rest of theirs is already up here.'); },
   dogBack(e, S) { audio.play('dog', 0.8); ui.dog(); S.show = e.id; scene.all = true; scene.wake(); },
 };
@@ -74,7 +74,8 @@ const acts = {
   paste() { try { const r = Saver.importCode($('code').value); use(r.game); saver.save(app.game); ui.closeModal(); ui.toast('Welcome back.'); } catch (e) { ui.toast(e.message, true); } },
   buy(b) { app.game.buy(b.dataset.id); app.sync(); }, tie(b) { app.game.tie(Number(b.dataset.i)); app.sync(); }, closeClaim() { ui.closeClaim(); }, finish() { app.game.finish(); app.sync(); }, endNext(b) { ui.ending(Number(b.dataset.i)); if (app.game.endSeen && saver.getGame) saver.save(); },
   dog() { if (input.tookPile) return; if (ui.sel !== null) app.sniff(ui.sel); else ui.toast('Drag something from your desk to his nose.'); }, year(b) { ui.year = Number(b.dataset.i); ui.face = null; ui.book(); }, face(b) { ui.face = Number(b.dataset.i); ui.book(); },
-  pileBy(b) { ui.pileBy = b.dataset.k; ui.piles(); $('desk').scrollTop = 0; }, fold(b) { const i = Number(b.dataset.i); if (!ui.shut.delete(i)) ui.shut.add(i); ui.piles(); }, deskUp() { $('desk').scrollTop -= 120; }, deskDown() { $('desk').scrollTop += 120; },
+  tipOut(b) { for (const id of app.game.boxes[Number(b.dataset.i)].things.slice()) app.game.move(id, 'desk'); app.sync(); },
+  pileBy(b) { ui.pileBy = b.dataset.k; ui.order = []; ui.piles(); $('desk').scrollTop = 0; }, fold(b) { const i = Number(b.dataset.i); if (!ui.shut.delete(i)) ui.shut.add(i); ui.piles(); }, deskUp() { $('desk').scrollTop -= 120; }, deskDown() { $('desk').scrollTop += 120; },
 };
 $('stage').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (b) { if (!['buy', 'tie', 'finish'].includes(b.dataset.act)) audio.play('tick'); acts[b.dataset.act](b); return; }
@@ -90,16 +91,21 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------------------------------------------------------------- clock: the rules only need a slow tick; drawing asks for its own frames
-let told = -1; // the shelf the empty tube has already been mentioned for
-let playing = false; let saved = false; let last = 0;
+let told = false; // whether it has been said that the tube moves on by itself
+let hidden = 0; let playing = false; let saved = false; let last = 0;
 function tick(dt) { if (!playing || (ui.modalOpen && !manual)) return; app.game.tick(dt); if (app.game.events.length) app.sync(); if (app.game.up.dog) ui.dog(); }
 if (!manual) setInterval(() => { const now = performance.now(); const dt = Math.min(1, (now - last) / 1000); last = now; if (!document.hidden) tick(dt); }, 200);
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (!document.hidden) scene.wake(); });
+// Nothing runs while the page is out of sight. When it comes back, the tube catches up on what it would have shelved.
+function comeBack(seconds) {
+  if (!playing || ui.modalOpen || app.game.hand || seconds < 20) return; app.sync(); const { n, pay } = app.game.away(seconds); app.game.drain(); if (!n) return;
+  scene.setGame(app.game); input.hover = null; ui.hideCard(); ui.all(); ui.toast(`While you were away the tube shelved ${n} thing${n > 1 ? 's' : ''}. +${fmt(pay)} coins`); app.sync(); if (saver.getGame) saver.save();
+}
+document.addEventListener('visibilitychange', () => { const now = performance.now(); last = now; if (document.hidden) { hidden = now; return; } scene.wake(); if (hidden) comeBack((now - hidden) / 1000); hidden = 0; });
 
 function fit() { const { clientWidth: vw, clientHeight: vh } = document.documentElement; const s = Math.min(vw / 1280, vh / 720); app.scale = s; $('stage').style.transform = `translate(${(vw - 1280 * s) / 2}px, ${(vh - 720 * s) / 2}px) scale(${s})`; scene.resize(s); ui.res = Math.min(2.4, Math.max(1.3, s * (window.devicePixelRatio || 1) * 1.15)); }
 
 await Promise.all([document.fonts.load('20px "Hammersmith One"'), document.fonts.load('16px Cabin'), document.fonts.load('700 16px Cabin')]);
 if (!params.has('new')) { const rec = await saver.load(); if (rec) { app.game = rec.game; saved = true; } }
 fit(); use(app.game); window.addEventListener('resize', () => { fit(); ui.deskTab(); }); ui.title(saved); last = performance.now();
-window.__pw = { app, get game() { return app.game; }, audio, saver, sync: app.sync, advance: (s) => { tick(s); }, still: (on2) => scene.still(on2), settle: () => { scene.settle(); }, use, Game };
+window.__pw = { app, get game() { return app.game; }, audio, saver, sync: app.sync, advance: (s) => { tick(s); }, still: (on2) => scene.still(on2), settle: () => { scene.settle(); }, use, comeBack, Game };
 document.body.dataset.ready = '1';

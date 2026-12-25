@@ -1,5 +1,6 @@
 // Hands: sweeping the pile, picking things up and dragging them about. Works with a mouse, a pen or a finger.
 import { $ } from './ui.js';
+import { PASSENGER_ID } from './data.js';
 
 const STEP = 9; // a fast sweep is checked every this many stage units, so nothing is skipped
 
@@ -9,7 +10,6 @@ export class Input {
     $('desk').addEventListener('scroll', () => app.ui.hideCard(), { passive: true });
     this.app = app; this.at = [0, 0]; this.sweeping = false; this.drag = null; this.hover = null; const s = $('stage');
     s.addEventListener('pointerdown', (e) => this.down(e)); window.addEventListener('pointermove', (e) => this.move(e)); window.addEventListener('pointerup', (e) => this.up(e)); window.addEventListener('pointercancel', () => this.cancel()); s.addEventListener('contextmenu', (e) => e.preventDefault());
-    s.addEventListener('dblclick', (e) => { const t = e.target.closest('[data-thing]'); if (t) this.send(Number(t.dataset.thing), 'desk'); });
   }
 
   pos(e) { const r = $('stage').getBoundingClientRect(); return [(e.clientX - r.left) / this.app.scale, (e.clientY - r.top) / this.app.scale]; }
@@ -41,6 +41,7 @@ export class Input {
 
   move(e) {
     const [px, py] = this.at; this.at = this.pos(e); const [x, y] = this.at; const { game, ui, scene } = this.app;
+    if (x >= 862) ui.steady = true; else if (ui.steady && !this.drag) ui.settle();
     // A press on a glow turns into a sweep as soon as it moves; a sweep may also start beside the pile and catch the first plain thing.
     if (this.press && Math.hypot(x - this.press.from[0], y - this.press.from[1]) > 6) { const { from } = this.press; this.press = null; const it = this.aim(...from); if (it && it.kind >= 0) this.begin(it, ...from); else this.seek = true; }
     if (this.press) return;
@@ -70,11 +71,18 @@ export class Input {
     this.seek = false; if (this.sweeping) { this.endSweep(); return; }
     if (this.press) { const { id, from } = this.press; this.press = null; game.take(id, ...from); this.app.sync(); return; }
     const d = this.drag; this.drag = null; if (!d) return; this.mark(null); $('ghost').style.display = 'none'; if (d.el) d.el.classList.remove('lift');
-    if (!d.live) { if (d.pile) { game.take(d.id, ...d.from); this.app.sync(); } else this.app.select(ui.sel === d.id ? null : d.id); return; }
+    if (!d.live) { if (d.pile) { game.take(d.id, ...d.from); this.app.sync(); } else this.click(d.id); return; }
     const t = this.targetAt(e); if (!t) return;
     if (t.to === 'dog') { if (d.pile) { ui.toast('He wants something from the desk or a box.', true); return; } this.app.sniff(d.id); return; }
     if (d.pile) { if (t.to !== 'pile') { this.skipFly = true; game.take(d.id, ...d.from, t.to); } } else if (t.to === 'pile') game.move(d.id, 'pile', ...this.at); else { this.skipFly = true; game.move(d.id, t.to); }
     this.app.select(null); this.app.sync(); this.skipFly = false; scene.wake();
+  }
+
+  // One click picks a thing out, two quick ones send it off: from the desk to the box used last, from a box back to the desk.
+  click(id) {
+    const { game, ui } = this.app; const now = performance.now(); const twice = this.last && this.last.id === id && now - this.last.at < 450; this.last = { id, at: now }; if (!twice) { this.app.select(ui.sel === id ? null : id); return; }
+    this.last = null; if (game.where(id) !== game.desk) { this.send(id, 'desk'); return; }
+    if (game.thing(id).owner === PASSENGER_ID) return; const to = game.quickBox(this.box); if (to < 0) { this.app.select(null); ui.toast('No box is free. Empty one, or drag this where you want it.', true); return; } ui.quick = true; this.send(id, to);
   }
 
   endSweep() { this.sweeping = false; $('heap').classList.remove('sweeping'); this.app.scene.hold = null; this.app.game.endSweep(); this.app.ui.hot(-1); this.app.sync(); }
