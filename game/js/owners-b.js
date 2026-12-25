@@ -2,213 +2,213 @@
 import { P } from './owners-a.js';
 
 export const D1980 = [
-  P('Gary Pike', 'orange', 'wave', 'Pickle Sands', 'arcade champion', 's2 long n tash', 'Gary held the high score at Pickle Sands pier from 1983 until the pier fell in the sea. "Technically," he says, "I still hold it."', [
-    ['gameboy', 'Pocket electronic game', 'Stuck on level 99. There is no level 100.', 1],
-    ['purse', 'Sock full of coins', 'All the same coin. All shiny on one side.', 1],
-    ['jumper', 'Quilted jacket', 'A patch reads INSERT HERE, with an arrow.', 0],
-    ['cassette', 'Tape of beeps', 'Not music. He says it is music.', 0]]),
-  P('Sheila Doyle', 'red', 'cat', 'Nettle End', 'miner\'s wife', 's1 headscarf', 'Sheila fed two hundred people a day out of a church hall for a year. The tin still has the float in it: nine pounds and a button. She counts it, puts in one more pound, and nods.', [
-    ['tin', 'Collection tin', 'The label says DIG DEEP. People had.', 1],
-    ['badge', 'Card of badges', 'Every pit in the valley, and one from Japan.', 1],
-    ['flask', 'Two-gallon flask', 'Soup for forty, or for one very bad day.', 0],
-    ['spoon', 'Big ladle', 'The bowl is worn on the left. She stirred, she says, clockwise.', 0]]),
-  P('Pradeep Joshi', 'teal', 'star', 'Marrowbridge', 'corner shop owner', 's4 short k specs', 'Pradeep opened at five and closed at eleven for twenty-six years. He took one day off, for the seaside, and lost his bag on the way. "So I went back to work," he says. The sea is still there. He is going tomorrow.', [
-    ['notebook', 'Tick book', 'Everybody\'s debts. Half are crossed out and marked "never mind".', 1],
-    ['jar', 'Sweet jar', 'The last humbug has become part of the glass.', 1],
-    ['postcard', 'Unsent postcard', '"Dear all, I am having a", and then nothing.', 0],
-    ['sunhat', 'Straw hat with the price on', 'Worn for one morning.', 0]]),
-  P('Gemma Pryce', 'pink', 'star', 'Pickle Sands', 'roller skater', 's3 curly k', 'Gemma won the Pickle Sands disco marathon in 1981: nineteen hours, no sitting. She is seventy now. She puts the skates on at the counter and goes home the long way, down platform three.', [
-    ['skates', 'Roller skates', 'The wheels still turn for almost a minute.', 1],
-    ['sock', 'Stripy leg warmer', 'Heroic stretching.', 0],
-    ['walkman', 'Personal stereo', 'A tape called "19 HRS". It says AGAIN on the other side.', 1],
-    ['hairband', 'Glitter hairband', 'It will never come off your hands now.', 0]]),
-  P('Norman Tull', 'mustard', 'wave', 'Underhill', 'model railway builder', 's1 bald w specs', 'Norman built this whole line in his attic, 1:76. He shows you a photo. There is a lost property office with the light on, and somebody very small behind the counter. He painted you before you started.', [
-    ['train', 'Model engine', 'The driver has a face, and the face has a worry.', 1],
-    ['specs', 'Glasses with a lens clip', 'For work that is best done holding your breath.', 0],
-    ['tin', 'Tin of tiny people', 'All waiting. One is late and running.', 1],
-    ['glue', 'Tube of glue', 'Rolled up from the end, by a careful man.', 1]]),
-  P('Nadia Farouk', 'blue', 'moon', 'Underhill', 'radio presenter', 's4 bob k', 'Nadia hosted the midnight to four. She used to say goodnight to the clerk at the lost property office, by title, every night. It turns out somebody here had been writing in. The letters are in your handwriting drawer.', [
-    ['mic', 'Heavy microphone', 'A lipstick mark, and a little dent from a long night.', 1],
-    ['record', 'Seven-inch single', 'A sticker: "For the man in the signal box. Again."', 1],
-    ['mug', 'Mug with a lid', 'So the swallowing does not go out on air.', 0],
-    ['coat', 'Long coat', 'For leaving buildings when everyone else is arriving.', 0]]),
-  P('Clive Osei', 'green', 'cat', 'Fenwick Halt', 'chess hustler', 's5 flat k beard', 'Clive offers you a game for the storage fee. You are in trouble after four moves. "You left your queen out," he says, and then more gently, "People do. That\'s how your job works."', [
-    ['chess', 'Folding chess set', 'One pawn is a cork. It has won games.', 1],
-    ['clock', 'Two-faced clock', 'One side has been hit much harder than the other.', 1],
-    ['glove', 'Glove with the tips cut off', 'For thinking outdoors in February.', 0],
-    ['book', 'Tiny book of openings', 'A note inside: "Do the other thing."', 1]]),
-  P('Pauline Jessop', 'plum', 'moon', 'Marrowbridge', 'romance novelist', 's1 long g specs', 'Pauline wrote sixty-three novels on trains. The hero always missed one. She left number sixty-four on the 9:15, and forty years later she asks you how you think it should end. You tell her. She writes it down.', [
-    ['typewriter', 'Portable typewriter', 'The H sticks. All her heroes are called Edward.', 1],
-    ['letter', 'Stack of typed pages', '"\'You,\' he said. It was raining on both of them."', 1],
-    ['scarf', 'Silk scarf', 'It has been twisted by somebody deciding who dies.', 0],
-    ['perfume', 'Scent bottle', 'Called Regret. It is actually very nice.', 0]]),
-  P('Ravi Shah', 'mustard', 'rose', 'Nettle End', 'wedding photographer', 's4 curly k tash', 'One roll was never developed. You wait together while the man from the kiosk does it. It is his own wedding, from behind the camera: thirty-six pictures of her laughing at him to come and stand in one.', [
-    ['camera', 'Heavy camera', 'The strap has rubbed a groove in somebody.', 1],
-    ['tin', 'Canister of film', 'Marked "DO NOT DEVELOP WITHOUT ME".', 1],
-    ['tie', 'Wide tie', 'Confetti is still coming out of it.', 0],
-    ['shoe', 'Polished shoe', 'The knees of the trousers must have been a disgrace.', 0]]),
-  P('Gwen Parry', 'orange', 'rose', 'Underhill', 'allotment queen', 's1 curly w', 'Gwen\'s marrow was stolen on its way to the 1988 show. "Not stolen, then," she says, looking into the box. "Late." It has become something else in there. She enters it anyway, under Sculpture.', [
-    ['trowel', 'Trowel with a bent neck', 'It has argued with roots and won.', 1],
-    ['seeds', 'Seed packets', 'Sorted by grudges. "The ones SHE said would not take."', 1],
-    ['rosette', 'Second place rosette', 'Kept face down.', 0],
-    ['boot', 'Garden boot', 'There is a shoot growing out of the heel.', 0]]),
+  P('Gary Pike', 'orange', 'wave', 'Pickle Sands', 'arcade champion', 's2 long n tash', 'Gary set the record in 1983, on the machine at the end of the pier. He used to phone up the arcade and ask the girl in the change booth if it was still there. After a year or so he was phoning up to talk to her. Then the pier fell in the sea. "She was on her day off," he says. "She\'s just parking the car."', [
+    ['gameboy', 'Pocket electronic game', 'There\'s a score on the back in biro, with a date and "WITNESSED".', 1],
+    ['purse', 'Sock full of coins', 'A sock full of ten pence pieces.', 1],
+    ['jumper', 'Quilted jacket', 'There\'s a hole in the pocket, and the lining\'s full of tokens from the pier.', 0],
+    ['cassette', 'Tape of beeps', 'Bleeps, taped off a machine. Near the end a woman says "Gary, we\'re closing."', 0]]),
+  P('Sheila Doyle', 'red', 'cat', 'Nettle End', 'miner\'s wife', 's1 headscarf', 'The strike kitchen ran for fifty-one weeks. Sheila had never spoken in public before that, and by the end she\'d done Glasgow, and Cardiff, and a hall in Milan. "He went back to work," she says, "and I didn\'t go back to anything. I went to college." She counts the tin. Nine pounds and a button. That\'s right.', [
+    ['tin', 'Collection tin', '"PLEASE GIVE", painted by hand. There\'s nine pounds in it and a button.', 1],
+    ['badge', 'Card of badges', 'Pinned to a bit of card. There\'s one from every pit in the valley and one in Italian.', 1],
+    ['flask', 'Two-gallon flask', 'It holds two gallons. There\'s plaster stuck on it: "SOUP. Not tea. SOUP."', 0],
+    ['spoon', 'Big ladle', 'Out of the pit canteen. There\'s a number stamped on the handle.', 0]]),
+  P('Pradeep Joshi', 'teal', 'star', 'Marrowbridge', 'corner shop owner', 's4 short k specs', 'In twenty-six years Pradeep shut the shop for one day. They went to the sea. He worried about the milk delivery till two o\'clock, and then they came home. His wife died in the autumn. He\'d like to finish the postcard, and he asks if you know what the weather was that day. You look it up for him. It was lovely.', [
+    ['notebook', 'Tick book', 'Who owes what. A lot of it\'s crossed out, with "forget it" at the side.', 1],
+    ['jar', 'Sweet jar', 'There\'s one humbug left, and it isn\'t coming out.', 1],
+    ['postcard', 'Unsent postcard', 'A beach. "Dear customers, the weather is", and then nothing.', 0],
+    ['sunhat', 'Straw hat with the price on', 'It\'s out of his own window. It\'s been worn for about an hour, and there\'s sand in it.', 0]]),
+  P('Gemma Pryce', 'pink', 'star', 'Pickle Sands', 'roller skater', 's3 curly k', 'It was a roller disco, in 1981, and the last one standing won. After nineteen hours there was only Gemma and a girl called Bev, holding each other up. They tossed a coin for it. Gemma turns the skates over. "These are Bev\'s," she says. "She\'s had mine all this time." Bev lives about four streets from her.', [
+    ['skates', 'Roller skates', 'There\'s a name inside, in biro. It\'s been sweated off. It might begin with a B.', 1],
+    ['sock', 'Stripy leg warmer', 'It\'s gone at the knee, and there\'s a number pinned on: "COUPLE 14. BEV + GEM".', 0],
+    ['walkman', 'Personal stereo', 'The tape says "HOUR 15 ONWARDS. FAST ONES ONLY."', 1],
+    ['hairband', 'Glitter hairband', 'Glitter. "LAST ONE STANDING" is on it in felt tip, and it\'s on you now as well.', 0]]),
+  P('Norman Tull', 'mustard', 'wave', 'Underhill', 'model railway builder', 's1 bald w specs', 'Norman built the whole line in his loft, every station. When Joyce got ill she couldn\'t manage the ladder, so he took it down and built it again in the bedroom, round the bed. It was five weeks\' work. "Joyce did the people," he says. He opens the tin and finds one for you. "That\'s her. She\'s waving."', [
+    ['train', 'Model engine', 'A model engine. The number on it\'s been done with a brush of about three hairs.', 1],
+    ['specs', 'Glasses with a lens clip', 'There\'s a magnifying lens on a rubber band, and a speck of signal-box paint on it.', 0],
+    ['tin', 'Tin of tiny people', 'Little painted people, the size of a grain of rice. One of them\'s waving.', 1],
+    ['glue', 'Tube of glue', 'Modelling glue, rolled up from the bottom. There\'s a tiny green tree stuck to the cap.', 1]]),
+  P('Nadia Farouk', 'blue', 'moon', 'Underhill', 'radio presenter', 's4 bob k', 'Nadia was on air from midnight till four. A man used to write in every week and he only ever signed it "Lost Property, nights". She\'d play him one at ten past two. "It wasn\'t you, was it?" she asks. It was old Mr. Rudge, who had your job. His radio\'s still on the shelf. You never knew why it was stuck on that station.', [
+    ['mic', 'Heavy microphone', 'Heavy, out of a studio. There\'s lipstick on the grille.', 1],
+    ['record', 'Seven-inch single', 'There\'s pencil on the sleeve: "2:10, for the man at Lost Property."', 1],
+    ['mug', 'Mug with a lid', '"ON AIR. DO NOT SLURP." It\'s got a lid, and a hole for a straw.', 0],
+    ['coat', 'Long coat', 'Taxi receipts in the pocket, all from the radio station, all for ten past four in the morning.', 0]]),
+  P('Clive Osei', 'green', 'cat', 'Fenwick Halt', 'chess hustler', 's5 flat k beard', 'Clive played outside the station for a pound a game, and he lost on purpose to anybody who looked hungry. One of them was a boy of fourteen, and he noticed. "So I beat him every day for two years," says Clive. "And then one day I couldn\'t." He won\'t tell you the name. He says you\'d know it.', [
+    ['chess', 'Folding chess set', 'One of the pawns is a cork.', 1],
+    ['clock', 'Two-faced clock', 'A chess clock. One button\'s worn down a lot further than the other.', 1],
+    ['glove', 'Glove with the tips cut off', 'Wool, for playing outdoors. There\'s a pound note folded in the palm, and a white bishop.', 0],
+    ['book', 'Tiny book of openings', 'Chess openings. A kid\'s written inside the cover: "Stop letting me win."', 1]]),
+  P('Pauline Jessop', 'plum', 'moon', 'Marrowbridge', 'romance novelist', 's1 long g specs', 'Pauline wrote sixty-three romances. The sixty-fourth was about two women who kept a boarding house, and her publisher said nobody would want it. When she left it on the train, she didn\'t go back. "I told people I\'d searched everywhere," she says. Somebody called Jean\'s waiting by the door, holding both their coats.', [
+    ['typewriter', 'Portable typewriter', 'The H sticks. There\'s a bottle of correction fluid in the lid.', 1],
+    ['letter', 'Stack of typed pages', 'Typed, with no name on it. "You\'d better have the room with the window," said Margaret.', 1],
+    ['scarf', 'Silk scarf', 'There\'s typewriter ink on one corner, and a laundry mark: "Jean\'s. NOT Pauline\'s."', 0],
+    ['perfume', 'Scent bottle', 'Cheap scent. The card with it says "from your Jean".', 0]]),
+  P('Ravi Shah', 'mustard', 'rose', 'Nettle End', 'wedding photographer', 's4 curly k tash', 'Ravi took the photographs at his own wedding, because he didn\'t trust anybody else. Then he lost the film. There isn\'t one picture of that day and she\'s never let him forget it. He gives you the canister to hold while he phones home. "Meena, sit down," he says. "No, nothing\'s wrong. Are you sitting down?"', [
+    ['camera', 'Heavy camera', 'The strap\'s been worn through and stitched. The counter says 36.', 1],
+    ['tin', 'Canister of film', 'One roll, not developed. The label says "OURS".', 1],
+    ['tie', 'Wide tie', 'Very wide. There\'s confetti down inside the lining.', 0],
+    ['shoe', 'Polished shoe', 'Polished for best. Somebody\'s chalked HELP on the sole.', 0]]),
+  P('Gwen Parry', 'orange', 'rose', 'Underhill', 'allotment queen', 's1 curly w', 'Gwen and the woman on the next allotment didn\'t speak for nineteen years. It was about a hose. Then Gwen lost her seeds, and that spring her own runner beans came up anyway, in a row, where she hadn\'t sown any. Next door had been saving them. "I never said anything," says Gwen. "I left a marrow on her step."', [
+    ['trowel', 'Trowel with a bent neck', 'The neck\'s bent, from levering up stones. "PLOT 9" is painted on, and "NOT PLOT 10".', 1],
+    ['seeds', 'Seed packets', 'Envelopes. "Runners, good." "Runners, early. SHE says too early. She is WRONG."', 1],
+    ['rosette', 'Second place rosette', '"Runner beans, Second." It\'s in an envelope and the envelope\'s been sealed.', 0],
+    ['boot', 'Garden boot', 'There\'s string in it, and mud, and a hose connector down in the toe.', 0]]),
 ];
 
 export const D1970 = [
-  P('Len Hobbs', 'green', 'crown', 'Ashlow', 'darts player', 's2 long n beard', 'Len once needed double top for the county and sneezed. He throws one at your calendar without looking. It lands on today.', [
-    ['darts', 'Case of darts', 'Three, and a space for the one that went out of the window.', 1],
-    ['mug', 'Pewter tankard', 'Engraved: "2nd".', 0],
-    ['shirt', 'Enormous shirt', 'The collar could take off by itself.', 0],
-    ['notebook', 'Scorebook', '501 written at the top of every page, like a prayer.', 1]]),
-  P('Lorna Huxley', 'orange', 'sun', 'Three Wells', 'hippie', 's1 long y', 'Lorna walked to India in 1972. She got as far as Three Wells, met somebody nice and stayed. "It was going to be about finding something," she says, looking round your office. "Well. Quite."', [
-    ['guitar', 'Painted guitar', 'Four chords live here. They are very happy.', 0],
-    ['map', 'Map to India', 'The pencil line stops after nine miles, at a heart.', 1],
-    ['shoe', 'Rope sandal', 'Worn for nine miles.', 1],
-    ['candle', 'Drippy candle', 'A bottle under it, somewhere.', 0]]),
-  P('Errol Grant', 'red', 'bell', 'Candle Street', 'sound system builder', 's5 afro k', 'Errol built the loudest speaker in Candle Street. Windows moved. The council wrote. He shows you the letter, framed: "Could it please be somewhat less."', [
-    ['record', 'Record with no label', 'Scratched so that nobody could read what it was. A trade secret.', 1],
-    ['toolbox', 'Box of valves and wire', 'Every valve is wrapped in a page of the racing news.', 1],
-    ['hat', 'Knitted hat', 'Large enough for the hair, and for the ideas.', 0],
-    ['headphones', 'One-eared headphone', 'Held to the head with a shoulder. You can see the wear.', 1]]),
-  P('Hilda Frost', 'mustard', 'bell', 'Little Wending', 'telephonist', 's1 bun n specs', 'Hilda connected every call on this line until the machines came. She never listened in. "Hardly ever," she says. "I knew he would propose on the Thursday. I kept the line clear."', [
-    ['headphones', 'Operator headset', 'The mouthpiece smells faintly of violets.', 1],
-    ['notebook', 'Directory of extensions', 'Notes in the margin: "lonely, let it ring".', 1],
-    ['cushion', 'Chair cushion', 'Nine thousand shifts deep.', 0],
-    ['tin', 'Tin of violet sweets', 'For the voice, and for the small hours.', 0]]),
-  P('Dennis Cobb', 'teal', 'crown', 'Copperhill', 'pub quizmaster', 's2 short n specs tash', 'Dennis asks you what the capital of Mongolia is. You tell him. He looks at you the way other people look at sunsets. "In all these years," he says, "nobody has got that without crossing something out."', [
-    ['cards', 'Stack of question cards', 'Number 40: "Who has my scarf?"', 1],
-    ['mic', 'Small microphone', 'It has heard "SETTLE DOWN" more than any other words.', 1],
-    ['scarf', 'Long scarf', 'Eleven shades. His mother ran out of wool, repeatedly.', 0],
-    ['pen', 'Thirty short pencils', 'In a rubber band, each bitten by a different team.', 1]]),
-  P('Dolores Vega', 'plum', 'sun', 'Ashlow', 'circus acrobat', 's3 bun k', 'Dolores comes in on her hands. She is eighty-one. "The circus never lost me," she says, the right way up again. "I got off to buy oranges, and it left. I have been catching it up."', [
-    ['slipper', 'Soft slipper', 'The sole is chalky. It has stood on people.', 1],
-    ['poster', 'Rolled poster', '"THE FLYING VEGAS", and a gap where one is missing.', 1],
-    ['bag', 'Net bag', 'Orange peel, fifty years dry, still bright.', 0],
-    ['coat', 'Coat over sequins', 'The buttons are done up by someone in a hurry.', 0]]),
-  P('Alan Speight', 'mustard', 'cat', 'Great Wending', 'train spotter', 's1 flat n specs', 'Alan has seen every engine on the line except one: number 1911, which does not exist. "It was on the platform just now," he says. He is quite calm about it. He underlines something, twice.', [
-    ['notebook', 'Book of numbers', 'Every one underlined, except 1911.', 1],
-    ['flask', 'Flask and folded cup', 'It has been to the end of every platform.', 0],
-    ['pen', 'Pen on a string', 'You do not lose the pen. The pen is the job.', 1],
-    ['coat', 'Hooded coat', 'Waterproof, windproof and girlfriend-proof, says a patch.', 0]]),
-  P('Yvonne Clarke', 'pink', 'bell', 'Candle Street', 'hairdresser', 's5 afro n', 'Yvonne did hair, and people told her everything. She never repeated a word. She looks at yours, then at the clock, and pulls out a chair. It is the best four a.m. haircut on the railway.', [
-    ['scissors', 'Long scissors', 'They close with a sound like a secret.', 1],
-    ['hairbrush', 'Round brush', 'Three different colours of hair, all of them happier.', 1],
-    ['purse', 'Beaded purse', 'Tips, and one note: "you saved my marriage (the fringe)".', 1],
-    ['heel', 'Platform shoe', 'Platform seven, by the look of it.', 0]]),
-  P('Hamish Fyfe', 'blue', 'star', 'Copperhill', 'monster hunter', 's2 curly g beard', 'Hamish spent eleven summers photographing a lake. You develop the last film while he waits. Picture one, water. Picture two, water. In picture three, something is taking a photograph of Hamish.', [
-    ['camera', 'Camera with a long lens', 'Focused on infinity, and still hopeful.', 1],
-    ['torch', 'Big torch', 'The label says "for IT, not for reading".', 1],
-    ['boot', 'Wader', 'Goes all the way up to where doubt starts.', 0],
-    ['tin', 'Tin of oatcakes', 'One is bitten. Not by anything with ordinary teeth.', 0]]),
-  P('Lionel Hart', 'green', 'star', 'Great Wending', 'inventor', 's1 long w specs', 'Lionel invented the self-finding umbrella. It got lost at once, but it did come here. "So it works," he says. You both look at it. It moves slightly closer to him.', [
-    ['umbrella', 'Umbrella with an aerial', 'It is pointing at the door. It was pointing at the wall before.', 1],
-    ['spanner', 'Adjustable spanner', 'Adjusted, repeatedly, by an impatient man.', 1],
-    ['letter', 'Letter from the patent office', '"Dear Sir, please stop."', 1],
-    ['slipper', 'Carpet slipper', 'He must have left the house in a hurry, or an idea.', 0]]),
+  P('Len Hobbs', 'green', 'crown', 'Ashlow', 'darts player', 's2 long n beard', 'Len needed double top for the county title. The whole pub was listening in on the telephone. He missed, but it was a bad line, and they\'d already started cheering. When he got home there was a cake. "It never seemed like the moment," he says. He tears one page out of the scorebook and gives you the rest to put in the bin.', [
+    ['darts', 'Case of darts', 'Three darts. The flights are cut out of a cereal packet.', 1],
+    ['mug', 'Pewter tankard', '"County Finalist." They\'ve left a space underneath.', 0],
+    ['shirt', 'Enormous shirt', 'The iron-on letters on the back are coming off: LEN "THE ARROW" HOB', 0],
+    ['notebook', 'Scorebook', 'All his games, in pencil. The last one says "needs 40", and stops.', 1]]),
+  P('Lorna Huxley', 'orange', 'sun', 'Three Wells', 'hippie', 's1 long y', 'Lorna left for India in 1972 with a guitar and eleven pounds. Nine miles out she stopped to ask for a drink of water, and a boy was trying to get a cow out of a ditch, so she gave him a hand. She\'s been there ever since. "Could I have the map?" she says. "He\'s retired. We thought we\'d do the rest of it."', [
+    ['guitar', 'Painted guitar', 'There\'s a sunflower over every crack, and "INDIA OR BUST" on the back.', 0],
+    ['map', 'Map to India', 'Pages of road atlas, taped end to end as far as Delhi. The pencil line stops on page one.', 1],
+    ['shoe', 'Rope sandal', 'A beach sandal, with farm mud on it.', 1],
+    ['candle', 'Drippy candle', 'Stuck on a jam jar lid. It smells of incense, and on the lid it says "for Delhi".', 0]]),
+  P('Errol Grant', 'red', 'bell', 'Candle Street', 'sound system builder', 's5 afro k', 'Errol built the speakers out of old wardrobes. One of them still had the mirror in. His mother complained about the noise for a month. Then one Saturday she came down in her church hat, stood in front of the left-hand speaker and shut her eyes for three hours. "After that," says Errol, "she picked the records."', [
+    ['record', 'Record with no label', 'Somebody\'s scratched the label off, so nobody else can find out what it is.', 1],
+    ['toolbox', 'Box of valves and wire', 'Valves in newspaper, solder, and the hinges off a wardrobe.', 1],
+    ['hat', 'Knitted hat', 'It\'s big enough for a lot of hair. "MUM MADE THIS. TURN IT DOWN" is on the label.', 0],
+    ['headphones', 'One-eared headphone', 'Half a pair, on a wooden handle, to hold up to one ear while the other record plays.', 1]]),
+  P('Hilda Frost', 'mustard', 'bell', 'Little Wending', 'telephonist', 's1 bun n specs', 'Every night at eleven a man rang the speaking clock from the same call box, just for the voice. Hilda started answering it herself. "At the third stroke," she\'d say, "and how are you this evening, Mr. Palmer?" They never met. She went to the funeral. "I had to tell them how I knew him," she says. "I said we were on the telephone."', [
+    ['headphones', 'Operator headset', 'An operator\'s headset. The ear pad\'s been covered again with a bit of cardigan.', 1],
+    ['notebook', 'Directory of extensions', 'Numbers and names. One\'s underlined: "Box 4, 11 pm. ALWAYS ANSWER."', 1],
+    ['cushion', 'Chair cushion', 'It says GPO EXCHANGE underneath. The cover\'s been turned to get some more use out of it.', 0],
+    ['tin', 'Tin of violet sweets', 'Violet sweets. "For the voice" is on the lid, and "one for Mr. Palmer".', 0]]),
+  P('Dennis Cobb', 'teal', 'crown', 'Copperhill', 'pub quizmaster', 's2 short n specs tash', 'Dennis\'s mum knitted the scarf the last winter she was alive, and every time the shop ran out she went on in something else. He never knew if he\'d lost it in the pub or on the train. So he put it in the quiz. Number forty, every single week. He finds the card, gets his pencil out and puts a tick on it.', [
+    ['cards', 'Stack of question cards', 'Quiz questions. Number 40 is "Who has got my scarf?"', 1],
+    ['mic', 'Small microphone', 'Crisps in the grille. "TESTING" is scratched on the side.', 1],
+    ['scarf', 'Long scarf', 'Twelve feet long, and it\'s in about eleven different wools.', 0],
+    ['pen', 'Thirty short pencils', 'Pub pencils in a rubber band. They\'ve all been chewed.', 1]]),
+  P('Dolores Vega', 'plum', 'sun', 'Ashlow', 'circus acrobat', 's3 bun k', 'Dolores was the top of a pyramid of seven. That was her brothers, two uncles and a man called Keith. She got off the circus train to buy some oranges, and it left. It took her four months to catch them up, and by then they\'d put Keith on top. "He\'d lost weight for it," she says. "I hadn\'t the heart. I took up the trapeze."', [
+    ['slipper', 'Soft slipper', 'Soft, with chalk on the sole and a footprint on the top, from whoever stood on her.', 1],
+    ['poster', 'Rolled poster', '"THE FLYING FAMILY." There are seven of them, and someone\'s drawn glasses on the top one.', 1],
+    ['bag', 'Net bag', 'A string bag. Orange peel, and a circus train timetable with one stop underlined twice.', 0],
+    ['coat', 'Coat over sequins', 'There are sequins caught in the lining. A label says "Keith, this is NOT yours".', 0]]),
+  P('Alan Speight', 'mustard', 'cat', 'Great Wending', 'train spotter', 's1 flat n specs', 'Alan had one number left to get. He had it from his grandad: the night train, engine 1911. There\'s no such engine. He was on the platform just now, and it went through with its lamps out. "I got it," he says. He opens the book and he can\'t hold the pencil still, so you write it in for him.', [
+    ['notebook', 'Book of numbers', 'Engine numbers, all ticked except one.', 1],
+    ['flask', 'Flask and folded cup', 'Soup. "LOCO CLUB OUTING" is stamped on the bottom.', 0],
+    ['pen', 'Pen on a string', 'To go round your neck, for writing numbers down in a hurry. It says "Grandad\'s".', 1],
+    ['coat', 'Hooded coat', 'Platform tickets in every pocket. There must be hundreds.', 0]]),
+  P('Yvonne Clarke', 'pink', 'bell', 'Candle Street', 'hairdresser', 's5 afro n', 'Yvonne did a woman every Friday, a wash and set, for a husband who\'d walked out in March. They didn\'t either of them mention it till Christmas. Then the woman said, "Cut it off. All of it." "So I did," says Yvonne, "and we went to the pictures." She\'s looking at your fringe. "Who did that to you, love?"', [
+    ['scissors', 'Long scissors', 'Hairdresser\'s. The case has been lined with a bit of salon towel.', 1],
+    ['hairbrush', 'Round brush', 'There are three people\'s hair in it.', 1],
+    ['purse', 'Beaded purse', 'Two cinema tickets, and an appointment card: "Fri 3:30, wash and set. Have tea with her first".', 1],
+    ['heel', 'Platform shoe', 'There\'s setting lotion on the toe, and a kirby grip stuck in the sole.', 0]]),
+  P('Hamish Fyfe', 'blue', 'star', 'Copperhill', 'monster hunter', 's2 curly g beard', 'Hamish\'s sister saw the monster when they were small and nobody believed her. So he gave it eleven summers. Last year she rang him up and said she\'d made it up, and that she\'d been trying to tell him since 1974. "I went back this summer anyway," he says. "I took her along. It\'s a very nice lake."', [
+    ['camera', 'Camera with a long lens', 'The film\'s finished. The box says "water, water, water, ?, water".', 1],
+    ['torch', 'Big torch', 'A big rubber one. There\'s a label on it: "Loch, NIGHT watch". The bulb\'s off a car.', 1],
+    ['boot', 'Wader', 'There\'s a bicycle patch on the knee, and lake weed in the foot.', 0],
+    ['tin', 'Tin of oatcakes', 'Oatcakes. Under them there\'s a child\'s drawing: a hump, a hump, a head.', 0]]),
+  P('Lionel Hart', 'green', 'star', 'Great Wending', 'inventor', 's1 long w specs', 'Lionel made an umbrella that would shout if you left it behind. It was very good on the bench. On the train it went off in a tunnel, and four people pulled the emergency cord. "Five pounds each, the fines were," he says. "I paid all four." He presses something on the handle. You both wish he hadn\'t.', [
+    ['umbrella', 'Umbrella with an aerial', 'There\'s an aerial on it, and a battery in the handle, and a switch marked DON\'T.', 1],
+    ['spanner', 'Adjustable spanner', 'The jaws have been filed down to fit something small, about the size of an umbrella rib.', 1],
+    ['letter', 'Letter from the patent office', 'The Patent Office is returning his drawings, for the seventh time.', 1],
+    ['slipper', 'Carpet slipper', 'There\'s solder on the toe, and a scorch mark shaped like a spring.', 0]]),
 ];
 
 export const D1960 = [
-  P('Ronnie Vale', 'red', 'heart', 'Pickle Sands', 'pop singer', 's2 short k', 'Ronnie and the Vales had one hit. It was about a girl on a platform. She was real, he says, and she had this exact suitcase. He was going to give it back. He leaves his number, in case.', [
-    ['mic', 'Stage microphone', 'The kind you have to lean on.', 1],
-    ['comb', 'Steel comb', 'Enough grease to run a small engine.', 0],
-    ['record', 'Painted record', 'You can see the ordinary record underneath.', 1],
-    ['suitcase', 'Small smart suitcase', 'A girl\'s. Inside: one glove and a train timetable.', 0]]),
-  P('Rosemary Vane', 'teal', 'heart', 'Dunmere', 'air hostess', 's1 bob y', 'Rosemary has been round the world forty times and only ever lost her things here. "In the sky, it can only be in one of two places," she explains. She points out your exits, out of habit.', [
-    ['cap', 'Neat little cap', 'It is pinned at an angle that took two weeks to learn.', 1],
-    ['passport', 'Fat passport', 'The stamps have started using the back cover.', 1],
-    ['glove', 'Buttoned glove', 'For waving at people who are already very small.', 0],
-    ['teaspoon', 'Miniature teaspoon', 'Property of an airline that no longer exists.', 1]]),
-  P('Dougal Reid', 'mustard', 'thistle', 'Brindle Moor', 'sheepdog trainer', 's1 flat g beard', 'Dougal whistles once, low. Your dog, who has never obeyed anybody, sits down so fast that he slides. "He\'s a good lad," says Dougal. "He\'s just been waiting to be asked."', [
-    ['whistle', 'Bent tin whistle', 'One note. Somewhere, something lies down.', 1],
-    ['stick', 'Crook', 'The horn handle is worn to the shape of a palm.', 1],
-    ['lead', 'Rope lead', 'Never used. It has gone stiff with pride.', 1],
-    ['cap', 'Tweed cap', 'It has been rained on since before you were born.', 0]]),
-  P('Audrey Sparks', 'plum', 'moon', 'Owlswick', 'computer programmer', 's1 bun k specs', 'Audrey wrote the sum that lands the rocket. The newspaper called her "one of the girls". Hole 41 on the card is punched wrong, she says. She lost it on purpose, and punched it again on the train.', [
-    ['cards', 'Stack of punched cards', 'Held by a hairband, and in the right order. Do not drop them.', 1],
-    ['slide', 'Slide rule', 'Faster than the machine, for the first two years.', 1],
-    ['specs', 'Winged spectacles', 'Behind them, people assumed, was a secretary.', 0],
-    ['tin', 'Lunch tin', 'A drawing of the moon, with a small pencil cross on it.', 0]]),
-  P('Ambrose King', 'green', 'thistle', 'Pickle Sands', 'cricket umpire', 's5 flat w', 'Ambrose gave his own brother out in 1964 and they did not speak for eleven years. The brother is with him today. "It was going down leg," says the brother. "It was not," says Ambrose. They leave arm in arm.', [
-    ['ball', 'Hard leather ball', 'Scuffed on one side by somebody who should know better.', 0],
-    ['coat', 'Long pale coat', 'Six pebbles in the pocket, for counting to six.', 1],
-    ['sunhat', 'Broad hat', 'It has looked straight at the sun and said "not out".', 1],
-    ['tin', 'Sandwich tin', 'Egg. You can tell. After sixty years you can still tell.', 0]]),
-  P('Vera Lunt', 'pink', 'moon', 'Coldharbour', 'fortune teller', 's2 turban', 'Vera left her crystal ball on the train and says she never saw it coming. She looks into it now and then at you. "You\'ll find it," she says. "Right at the bottom." She will not say what.', [
-    ['globe', 'Crystal ball', 'You are in it, upside down, and slightly older.', 1],
-    ['cards', 'Worn picture cards', 'The top one is a lantern. You shuffle. It is still a lantern.', 1],
-    ['scarf', 'Fringed shawl', 'Smells of incense, and of the incense seller.', 0],
-    ['teacup', 'Cup with leaves in', 'The leaves say TUESDAY, more or less.', 1]]),
-  P('Desmond Pyle', 'blue', 'fish', 'Coldharbour', 'deep-sea diver', 's2 bald n beard', 'Desmond walked about on the bottom of the harbour for thirty years, putting things right. "People drop all sorts," he says. "I had a shelf." He looks at yours, and you both understand each other completely.', [
-    ['helmet', 'Brass diving helmet', 'It would take two people to lift the man inside.', 1],
-    ['boot', 'Lead-soled boot', 'You move it with your foot. Your foot loses.', 1],
-    ['jumper', 'Oiled jumper', 'It stands up by itself in a corner.', 0],
-    ['shell', 'Large shell', 'Put it to your ear: a man asking for more rope.', 0]]),
-  P('Peggy Thorne', 'orange', 'thistle', 'Little Wending', 'lollipop lady', 's1 headscarf g', 'Peggy saw every child in Little Wending across the road, twice a day. One of them grew up to be the Minister for Transport. He still waits for her to nod.', [
-    ['sign', 'Round sign on a pole', 'STOP, it says. You do.', 1],
-    ['glove', 'Long bright glove', 'Has held back a coal lorry with two fingers.', 1],
-    ['flask', 'Small flask', 'Cocoa. For the ones who were crying.', 0],
-    ['umbrella', 'Child-sized umbrella', '"Returned to Peggy, thank you, from Simon."', 0]]),
-  P('Desiree Blanc', 'red', 'key', 'Dunmere', 'jazz trumpeter', 's5 turban', 'Desiree played the Blue Lamp until four every morning and took the milk train home. She plays you eight bars. In the waiting room, one at a time, all the sleeping people start to smile.', [
-    ['trumpet', 'Trumpet', 'There is a dent from a night that went very well.', 1],
-    ['score', 'Hand-ruled music', 'Mostly blank. "You\'ll know," it says.', 1],
-    ['heel', 'Dancing shoe', 'One. She finished the set without it.', 0],
-    ['lipstick', 'Lipstick', 'Worn down on one side only. Trumpet players do that.', 1]]),
-  P('Roland Voss', 'mustard', 'key', 'Owlswick', 'spy', 's2 bowler n', 'A man you have never seen asks for a briefcase you have not got. You give it to him. He says the geese are late this year. You say, without knowing why, "Then we must fly without them." He goes pale, and tips well.', [
-    ['suitcase', 'Slim briefcase', 'It has a second bottom. The second bottom has a sandwich.', 1],
-    ['newspaper', 'Newspaper with two holes', 'At exactly eye height.', 1],
-    ['pen', 'Pen that does not write', 'It does something. You decide not to find out what.', 1],
-    ['passport', 'Passport', 'The name has been changed so often that the paper is thin.', 1]]),
+  P('Ronnie Vale', 'red', 'heart', 'Pickle Sands', 'pop singer', 's2 short k', 'It was called "Platform Girl", and it got to number nineteen. She was real. She\'d asked him to mind her case while she telephoned, and his train came in. He went back the next day, and the next. "I sang it on television so she\'d know I still had it," he says. "Then I lost it." He leaves his number with you. He\'s eighty-three.', [
+    ['mic', 'Stage microphone', 'It\'s been dropped a few times, and they\'ve straightened it.', 1],
+    ['comb', 'Steel comb', 'It\'s thick with hair grease. "TV, Saturday, 5:15" is scratched along the back.', 0],
+    ['record', 'Painted record', 'A record sprayed to look like a prize. You can read the label at the edge: "Platform Girl".', 1],
+    ['suitcase', 'Small smart suitcase', 'A girl\'s case. A glove, a train timetable, and pennies for the telephone in a hanky.', 0]]),
+  P('Rosemary Vane', 'teal', 'heart', 'Dunmere', 'air hostess', 's1 bob y', 'You had to leave if you got married, so Rosemary stayed engaged for nine years. He was a navigator. Every six weeks or so they\'d both be in Karachi for one night, if the winds were right. "We\'ve had a lot of nights since," she says. "I still think of those as the ones." The teaspoon\'s from Karachi. She takes that first.', [
+    ['cap', 'Neat little cap', 'There are pin holes all in one place, from years at the same angle.', 1],
+    ['passport', 'Fat passport', 'They\'ve had to staple extra pages in. A lot of the stamps say KARACHI.', 1],
+    ['glove', 'Buttoned glove', 'Buttoned at the wrist, uniform issue. There\'s a flight number inked on the palm.', 0],
+    ['teaspoon', 'Miniature teaspoon', 'An airline\'s. Somebody\'s scratched "K, 3 am" underneath with a pin.', 1]]),
+  P('Dougal Reid', 'mustard', 'thistle', 'Brindle Moor', 'sheepdog trainer', 's1 flat g beard', 'Moss went deaf when she was eleven. She\'d have broken her heart if he\'d stopped her working, so Dougal learned to do the whole lot with his arms. People thought he\'d gone daft, an old man on a hill, waving. He shows you. Away. Come by. Lie down. Good lass. The office dog, over by the window, lies down.', [
+    ['whistle', 'Bent tin whistle', 'A shepherd\'s whistle, blocked up with pocket fluff. Nobody\'s blown it for a good while.', 1],
+    ['stick', 'Crook', 'A crook. "MOSS" has been burned into it with a hot nail.', 1],
+    ['lead', 'Rope lead', 'It\'s hardly been used. The tag says MOSS, and "deaf, but she knows".', 1],
+    ['cap', 'Tweed cap', 'Tweed. Dog hair, rain, and half a biscuit.', 0]]),
+  P('Audrey Sparks', 'plum', 'moon', 'Owlswick', 'computer programmer', 's1 bun k specs', 'Audrey found the mistake on the train home, doing the sum in her head. It was card 41. The rocket would have missed by nine hundred miles. She got out at the next stop and ran back, four miles, in court shoes. The newspaper printed a picture of the team. "That\'s me," she says, and puts her finger on an elbow.', [
+    ['cards', 'Stack of punched cards', 'Punched cards in a hairband. Number 41 has been folded in half.', 1],
+    ['slide', 'Slide rule', 'It has a knitted case. "IF THE MACHINE\'S WRONG" is stitched along it.', 1],
+    ['specs', 'Winged spectacles', 'One of the screws is a bit of fuse wire, out of the computer.', 0],
+    ['tin', 'Lunch tin', 'There are sums all over the sandwich paper. The last one\'s got "900 miles!!" next to it.', 0]]),
+  P('Ambrose King', 'green', 'thistle', 'Pickle Sands', 'cricket umpire', 's5 flat w', 'In 1964 Ambrose gave his own brother out on ninety-nine, and they didn\'t speak for eleven years. Then their mother had a fall, and they were stuck either side of the bed. "It was missing leg," said the brother. They argued till the nurse threw them out. "Mother said it was the nicest afternoon she\'d had in years," says Ambrose.', [
+    ['ball', 'Hard leather ball', 'A cricket ball. "99" is inked next to the seam.', 0],
+    ['coat', 'Long pale coat', 'An umpire\'s. Six pebbles in the pocket, all the same size.', 1],
+    ['sunhat', 'Broad hat', 'There\'s sun cream round the band, and a scorecard. One name\'s underlined: "R. King, lbw".', 1],
+    ['tin', 'Sandwich tin', 'Egg. There\'s a note in the lid: "TALK TO HIM. Love, Mother."', 0]]),
+  P('Vera Lunt', 'pink', 'moon', 'Coldharbour', 'fortune teller', 's2 turban', '"I never had the gift," says Vera. "I had good ears." A girl came in one wet Monday to ask if he\'d change. Vera looked in the ball, and told her no, he wouldn\'t, and gave her the train fare to her sister\'s. "She writes to me every year. She thinks I saw it in the glass. I saw it on her wrist."', [
+    ['globe', 'Crystal ball', 'It\'s got a chip out of it. She\'s wrapped it in a tea towel with the pier on.', 1],
+    ['cards', 'Worn picture cards', 'They\'ve gone as soft as cloth. There\'s a train fare tucked in the box.', 1],
+    ['scarf', 'Fringed shawl', 'It smells of chip fat and the pier. The sign\'s pinned inside: MADAME VERA, SEES ALL.', 0],
+    ['teacup', 'Cup with leaves in', 'It\'s got the meanings printed round the inside, for whoever\'s holding it.', 1]]),
+  P('Desmond Pyle', 'blue', 'fish', 'Coldharbour', 'deep-sea diver', 's2 bald n beard', 'You couldn\'t see your hand down there, so Desmond did it all by touch. Anchors, chains, a piano once. Once it was a lad who\'d gone in off the wall, and he held on to him till they got the winch down. He\'s never told his wife. "He was called Peter," he says. He\'s not told anyone. He tells you, because you\'ve got a counter.', [
+    ['helmet', 'Brass diving helmet', 'Brass and glass. There\'s a tally scratched on the inside.', 1],
+    ['boot', 'Lead-soled boot', 'The sole\'s made of lead. It takes you two hands.', 1],
+    ['jumper', 'Oiled jumper', 'A diver\'s. The elbows have been darned by two different people.', 0],
+    ['shell', 'Large shell', 'There\'s a tag on it: "For Jean, off the bottom."', 0]]),
+  P('Peggy Thorne', 'orange', 'thistle', 'Little Wending', 'lollipop lady', 's1 headscarf g', 'There was a boy called Simon who wouldn\'t use the crossing, because of what had happened there to his sister. So Peggy took him over last, every morning, on his own, and he held on to her whole arm. That was sixty years ago. He\'s waiting outside. He told her on the phone he\'d see her across.', [
+    ['sign', 'Round sign on a pole', 'The pole\'s been sawn off a bit, to suit somebody short.', 1],
+    ['glove', 'Long bright glove', 'For stopping traffic. One of the fingers has been squeezed out of shape by a small hand.', 1],
+    ['flask', 'Small flask', 'Cocoa. There are two cups, and one of them\'s a child\'s.', 0],
+    ['umbrella', 'Child-sized umbrella', 'A child\'s one. The name tape says SIMON, CLASS 3.', 0]]),
+  P('Desiree Blanc', 'red', 'key', 'Dunmere', 'jazz trumpeter', 's5 turban', 'Nobody would rent Desiree a room. So when the club shut at four she used to ride the milk train, up and down, till it got light. The guard never asked to see a ticket. He\'d sit at the far end, and she\'d play to him, quietly, with her hat over the horn. She\'d like to know his name. You find it in the old staff book. Albert.', [
+    ['trumpet', 'Trumpet', 'There\'s a dent in it, and some hat felt caught in the rim.', 1],
+    ['score', 'Hand-ruled music', 'She\'s ruled it by hand. At the top it says "milk train, slow, don\'t wake anyone".', 1],
+    ['heel', 'Dancing shoe', 'It\'s been resoled twice. There\'s a club\'s matchbook in the toe: "Closes 4 am".', 0],
+    ['lipstick', 'Lipstick', 'It\'s worn flat on one side, from putting it on between solos.', 1]]),
+  P('Roland Voss', 'mustard', 'key', 'Owlswick', 'spy', 's2 bowler n', 'Roland was a spy for nineteen years, and the only person who ever followed him was his wife. She thought it was another woman. She got so good at it that in the end the office gave her a job. "Has a lady been in?" he says. She has. She said he\'d be about ten minutes, and to tell him he\'s got his scarf on inside out.', [
+    ['suitcase', 'Slim briefcase', 'Under the false bottom there\'s a packed lunch. "I KNOW ABOUT THE CASE. It\'s egg. X"', 1],
+    ['newspaper', 'Newspaper with two holes', 'Two small holes have been cut in it, at eye level.', 1],
+    ['pen', 'Pen that does not write', 'It doesn\'t write. It clicks, and something in it whirrs, so you put it down.', 1],
+    ['passport', 'Passport', 'The photo\'s been changed at least once. So has the name.', 1]]),
 ];
 
 export const D1950 = [
-  P('Edith Marrable', 'blue', 'bell', 'Great Wending', 'bell ringer', 's1 bun w', 'Edith rang the bells for the Coronation in 1953 and the rope took her up with it. She was eleven. "I could see the sea," she says. She has never told anyone, in case they shortened the rope.', [
-    ['glove', 'Leather palm glove', 'Burned smooth along one line.', 1],
-    ['bell', 'Handbell', 'It says "TENOR" and it means it.', 1],
-    ['hairband', 'School ribbon', 'Snagged at a great height.', 0],
-    ['flag', 'Small paper flag', 'Waved on one wet Tuesday in June.', 0]]),
-  P('Ernest Moon', 'green', 'acorn', 'Hollin Vale', 'tree surgeon', 's2 flat g tash', 'Ernest saved the Hollin Oak in 1953 with iron bands and a stern talk. He brings you an acorn from it. "Plant it somewhere stupid," he says. "They like that."', [
-    ['saw', 'Curved saw', 'Each tooth has been sharpened by hand, with affection.', 1],
-    ['rope', 'Coil of rope', 'Knotted by someone who has trusted it every day.', 1],
-    ['tin', 'Tobacco tin', 'Not tobacco. Beetles, with their names.', 0],
-    ['boot', 'Spiked boot', 'For walking up things.', 1]]),
-  P('Winston Clarke', 'mustard', 'star', 'Tollgate', 'new arrival', 's5 bowler k', 'Winston came off the boat train in his good suit with one suitcase, and by evening he had no suitcase. He got a job on this railway to look for it. He ran the whole line in the end. It was here.', [
-    ['suitcase', 'Best suitcase', 'Tied with string by a mother. You can tell by the knots.', 1],
-    ['letter', 'Folded address', '"Ask for Mrs. Pell. She is expecting you." She was.', 1],
-    ['tie', 'Good silk tie', 'Pressed for arriving in.', 0],
-    ['photo', 'Family photograph', 'Eleven people, all squinting at the same sun.', 0]]),
-  P('Mavis Pell', 'pink', 'star', 'Tollgate', 'landlady', 's1 headscarf w', 'Mavis had six rooms and never turned anybody away, whatever the other signs in the street said. "I was waiting for a Mr. Clarke," she tells you. "He was very late. He was worth it. He stayed eleven years."', [
-    ['keys', 'Keys on a wooden spoon', 'Rooms 1 to 6. Six has a heart scratched on it.', 1],
-    ['sign', 'Card for the window', 'ROOMS. ANYBODY.', 1],
-    ['teapot', 'Teapot for eight', 'The spout has been glued, and the lid is somebody else\'s.', 0],
-    ['slipper', 'Quilted slipper', 'For creeping past doors where people are finally asleep.', 0]]),
-  P('Cyril Penrose', 'red', 'wave', 'Gullhaven', 'Punch and Judy man', 's2 flat n tash', 'Cyril opens the case and Mr. Punch looks straight at you. "That\'s the way to do it," says Mr. Punch. Cyril\'s mouth does not move. Cyril looks as surprised as you do.', [
-    ['puppet', 'Hook-nosed puppet', 'You put it down facing the wall. It is facing you.', 1],
-    ['whistle', 'Tiny reed whistle', 'He has swallowed it twice. It is back both times.', 1],
-    ['sausages', 'String of cloth sausages', 'Bitten, by cloth teeth.', 1],
-    ['bucket', 'Seaside bucket', 'For pennies. There is a trouser button in it.', 0]]),
-  P('Constance Pike', 'teal', 'fish', 'Gullhaven', 'Channel swimmer', 's1 short g', 'Constance swam to France in 1955 and had to come home by train because she had no shoes. The goose fat got on everything. "They gave me a bun," she says. "I have had medals since. The bun was better."', [
-    ['goggles', 'Rubber goggles', 'The rings they left must have lasted for days.', 1],
-    ['tin', 'Tin of goose fat', 'Do not open the tin.', 1],
-    ['towel', 'Rolled towel', 'Embroidered: "KEEP GOING, CONNIE".', 0],
-    ['rosette', 'French ribbon', 'It says "Bravo", and "Madame", and there is a crumb on it.', 0]]),
-  P('Stanley Orme', 'mustard', 'acorn', 'Underhill', 'bus conductor', 's1 cap w', 'Stanley could whistle two parts at once and gave the wrong change to children, always too much. He punches your claim form with his old machine. Ding. You have a ticket to anywhere.', [
-    ['punch', 'Ticket machine', 'Turn the handle and somebody is allowed to go somewhere.', 1],
-    ['purse', 'Leather coin bag', 'The bottom is polished by a million pennies.', 1],
-    ['cap', 'Badge cap', 'Number 41. He was also the route.', 1],
-    ['sandwich', 'Waxed paper parcel', 'It says "Thursday". It does not say which.', 0]]),
-  P('Hetty Loom', 'plum', 'rose', 'Marrowbridge', 'dressmaker', 's1 bun k specs', 'Hetty made one dress nobody came for. She has kept the measurements for seventy years. She looks at you over the counter with her head on one side. "Well, I\'ll be," she says. It fits.', [
-    ['scissors', 'Heavy shears', 'Never once used on paper. There is a note about it.', 1],
-    ['sewing', 'Button tin', 'Sounds like rain when you tilt it.', 1],
-    ['tape', 'Tape measure', 'Worn blank at the waist and the wrist.', 1],
-    ['photo', 'Magazine cutting', 'A dress, and in pencil, "but with pockets".', 0]]),
-  P('Harold Lamb', 'green', 'rose', 'Marrowbridge', 'milkman', 's2 cap n', 'Harold knew who was poorly, who was home late and who had stopped ordering for two. He left an extra pint where it was needed and wrote it down as "broken". He broke a great many.', [
-    ['basket', 'Wire crate', 'One bottle rings differently. That one was his tea.', 1],
-    ['notebook', 'Round book', '"No. 14, one less now. Knock and say hello."', 1],
-    ['torch', 'Bicycle lamp', 'For four in the morning in every month.', 0],
-    ['glove', 'Damp wool glove', 'It has not been fully dry since 1951.', 0]]),
-  P('Edwin Marsh', 'blue', 'crown', 'Hollin Vale', 'schoolboy', 's1 cap y child', 'Edwin is eighty-two and has come for his conkers. The big one, a sixty-niner, is still on its string. He takes one careful swing at the counter. It is a seventy-er.', [
-    ['conker', 'Conker on a string', 'Baked, pickled and, he swears, not baked or pickled.', 1],
-    ['cap', 'School cap', 'It was used to carry a frog. The frog did not mind.', 0],
-    ['book', 'Comic annual', 'The last page is a map of the station, with your office marked GOLD.', 0],
-    ['slingshot', 'Forked stick with elastic', 'Confiscated twice, and stolen back twice.', 1]]),
+  P('Edith Marrable', 'blue', 'bell', 'Great Wending', 'bell ringer', 's1 bun w', 'In 1953 Edith was eleven, and she rang for the Coronation because Mr. Tims had done his shoulder. Nobody had told her you let go. It took her up eighteen feet and she could see over the wall: the whole street, all the tables, her mum counting spoons. "I\'ve been to Venice," she says. "It wasn\'t a patch on that."', [
+    ['glove', 'Leather palm glove', 'A small one. There\'s a shiny burn right across the palm.', 1],
+    ['bell', 'Handbell', 'For practising at home. There\'s a sock tied round the clapper.', 1],
+    ['hairband', 'School ribbon', 'There\'s bell oil on it, and a bit of rope fluff.', 0],
+    ['flag', 'Small paper flag', 'For the Coronation, on a stick. There\'s a drawing on the back: a church, and a girl in the air.', 0]]),
+  P('Ernest Moon', 'green', 'acorn', 'Hollin Vale', 'tree surgeon', 's2 flat g tash', 'The council wanted to widen the road, and there was an oak in the way. Ernest went up it, tied himself on and got his sandwiches out. It was three days before anybody could think what to do. "Grandad always said he\'d only gone up for his lunch," says the woman at the window. She came by that road. It goes round.', [
+    ['saw', 'Curved saw', 'A pruning saw. It\'s just been sharpened.', 1],
+    ['rope', 'Coil of rope', 'A climbing rope. There\'s a bit of oak bark still caught in the knot.', 1],
+    ['tin', 'Tobacco tin', 'Full of acorns, and they\'ve all got numbers on. The lid says "off the old lad".', 0],
+    ['boot', 'Spiked boot', 'Spikes on the inside of the foot, for climbing.', 1]]),
+  P('Winston Clarke', 'mustard', 'star', 'Tollgate', 'new arrival', 's5 bowler k', 'Winston was twenty-one. The boat train got in at six in the morning, and he went to find a cup of tea, and when he came back the case had gone. His mother had packed it. He took a job on this railway so that he could look out for it. "Thirty-eight years," he says. He undoes her knots himself. It takes a while.', [
+    ['suitcase', 'Best suitcase', 'A boat label, and a lot of string. Every knot\'s been done twice. "Mama tied this."', 1],
+    ['letter', 'Folded address', 'An address on airmail paper. "Say that Cousin Roy sent you. Wear your hat."', 1],
+    ['tie', 'Good silk tie', 'Silk, pressed, with the pin still in. The shop was in Kingston. "For the interview."', 0],
+    ['photo', 'Family photograph', 'Eleven people in front of a house in the sun, in their best. The mother\'s holding some string.', 0]]),
+  P('Mavis Pell', 'pink', 'star', 'Tollgate', 'landlady', 's1 headscarf w', 'All the other cards in the street said who needn\'t bother asking. Mavis\'s said ROOMS, ANYBODY. She had a brick through the window for it, so she stood the card up in the hole. One of her lodgers put the glass back. "He stayed eleven years," says her daughter, "and then he married me. If he\'s in about his suitcase, tell him tea\'s ready."', [
+    ['keys', 'Keys on a wooden spoon', 'Six door keys tied on to a wooden spoon.', 1],
+    ['sign', 'Card for the window', '"ROOMS. ANYBODY." One corner\'s been cut by glass.', 1],
+    ['teapot', 'Teapot for eight', 'It does eight cups. There\'s a list tied on: who\'s in which room, and who takes sugar.', 0],
+    ['slipper', 'Quilted slipper', 'There\'s felt glued to the bottom, so the lodgers won\'t hear it on the stairs.', 0]]),
+  P('Cyril Penrose', 'red', 'wave', 'Gullhaven', 'Punch and Judy man', 's2 flat n tash', 'Cyril did Punch and Judy on the beach for forty summers. When he had his stroke he couldn\'t speak at all. His daughter tried everything, and in the end she put Mr. Punch on his hand. "That\'s the way to do it!" he said. He did all his talking like that for six years. "He was a lot ruder than Dad," she says. "We got to like it."', [
+    ['puppet', 'Hook-nosed puppet', 'Mr. Punch. He\'s been painted again and again, and he fits a big hand.', 1],
+    ['whistle', 'Tiny reed whistle', 'The bit you put in your mouth to do the voice. It\'s been boiled.', 1],
+    ['sausages', 'String of cloth sausages', 'For the crocodile. The stitching\'s been done over a few times.', 1],
+    ['bucket', 'Seaside bucket', 'A seaside bucket. It says THANK YOU, and there\'s ninepence in it.', 0]]),
+  P('Constance Pike', 'teal', 'fish', 'Gullhaven', 'Channel swimmer', 's1 short g', 'Constance swam the Channel on her second go. On the first she turned round, four miles off France, because the lad rowing her boat had been sick all night and she was worried about him. She married him. "Dad never did get any better at boats," says her son. "After that he waited on the beach with the towel."', [
+    ['goggles', 'Rubber goggles', 'A swimmer\'s. The rubber\'s been mended with a bicycle patch.', 1],
+    ['tin', 'Tin of goose fat', 'Goose fat. The lid\'s been taped down, and you leave it taped.', 1],
+    ['towel', 'Rolled towel', 'Somebody who can\'t sew has sewn on it: KEEP GOING CON.', 0],
+    ['rosette', 'French ribbon', 'Off a French cake box. She\'s written "2nd go. Calais!" on the back.', 0]]),
+  P('Stanley Orme', 'mustard', 'acorn', 'Underhill', 'bus conductor', 's1 cap w', 'A girl got on Stanley\'s bus every day for a week with no money, and sat upstairs where it was warm. He punched her a ticket each time and put the fare in himself. On the Friday he told her there was a job going in the depot canteen. "That was Mum," says the man at the window. He winds the handle. It prints one.', [
+    ['punch', 'Ticket machine', 'A conductor\'s ticket machine. Wind the handle and it still goes.', 1],
+    ['purse', 'Leather coin bag', 'It\'s shiny inside, from the coins.', 1],
+    ['cap', 'Badge cap', 'There\'s a bus ticket tucked in the band. "Upstairs, Friday" is written on it.', 1],
+    ['sandwich', 'Waxed paper parcel', 'Waxed paper. "STAN. Cheese. Eat it YOURSELF this time."', 0]]),
+  P('Hetty Loom', 'plum', 'rose', 'Marrowbridge', 'dressmaker', 's1 bun k specs', 'It was a wedding dress. The girl\'s young man was killed that week, and she never came for it, and Hetty never sent a bill. She kept it in tissue for forty years. "Then I came in with a photo of my gran," says the woman at the window. "Hetty went upstairs and got it. It wanted an inch off the hem. She did it with me stood on the table."', [
+    ['scissors', 'Heavy shears', 'Dressmaker\'s shears. The handles have been bound with ribbon.', 1],
+    ['sewing', 'Button tin', 'Buttons. There are six pearl ones in a twist of paper, marked "hers".', 1],
+    ['tape', 'Tape measure', 'A dressmaker\'s. The numbers have worn off round about the waist.', 1],
+    ['photo', 'Magazine cutting', 'A wedding dress, out of a magazine. "But long sleeves, that church is FREEZING."', 0]]),
+  P('Harold Lamb', 'green', 'rose', 'Marrowbridge', 'milkman', 's2 cap n', 'Harold gave milk to people who couldn\'t pay, and wrote it down as broken. The dairy worked out that he was dropping a bottle every six yards and had him in to explain. He said it was a bad road. The manager had grown up in that road. "It\'s in the dairy\'s books," says Harold\'s son. "Bad road. Eleven years, it was bad."', [
+    ['basket', 'Wire crate', 'A crate for eight. One of the bottles has cold tea in it.', 1],
+    ['notebook', 'Round book', 'His round, door by door. "No. 14, one pint now, not two. Knock."', 1],
+    ['torch', 'Bicycle lamp', 'There\'s a strap on it, for a wrist. The label says "Dairy property. Not for reading in bed".', 0],
+    ['glove', 'Damp wool glove', 'Damp right through, with cream on the cuff and a bit of milk-bottle top in the thumb.', 0]]),
+  P('Edwin Marsh', 'blue', 'crown', 'Hollin Vale', 'schoolboy', 's1 cap y child', 'Edwin\'s conker had won sixty-nine, and on the Monday it was going to fight Geoffrey\'s. He lost it on the Sunday. Geoffrey moved to Australia that Christmas, and told everybody there he\'d won. They\'ve been writing to each other about it for seventy years. Geoffrey lands on Thursday. "He\'s bringing his," says Edwin.', [
+    ['conker', 'Conker on a string', 'On a bootlace with three knots in it. "69" is inked on the side.', 1],
+    ['cap', 'School cap', 'Something wet\'s been carried in it. There are conker shells in the lining.', 0],
+    ['book', 'Comic annual', 'A comic annual. Inside it says "PRIVATE. This means you Geoffrey."', 0],
+    ['slingshot', 'Forked stick with elastic', 'Knicker elastic. There\'s a teacher\'s label on it: "Confiscated, AGAIN."', 1]]),
 ];
