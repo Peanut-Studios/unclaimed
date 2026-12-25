@@ -4,7 +4,7 @@ This repo is one small game made from the studio web template (`MiBingy/web-game
 
 ## Scope
 - One core verb (sort) with a 1 to 3 minute loop, inside one long night with an ending (z lifted the size limit for games). `GAME.md` is the scope.
-- Matching owners stays the player's job. A tool may speed up carrying and searching, never solve a box.
+- Matching owners stays the player's job. A tool may speed up carrying and searching, never solve a box. The one exception is Parcel: what he brings is always the same person's (players expect that of a nose), and his rest is the price.
 - Cut features before cutting polish. If it is not in `GAME.md`, it is out of scope.
 
 ## Stack and layout
@@ -24,7 +24,8 @@ This repo is one small game made from the studio web template (`MiBingy/web-game
 - Every asset not made in this repo gets a line in `CREDITS.md` with its source and license. No asset without a known license.
 
 ## Fairness and balance
-- Every decade must have exactly one correct sorting; the playtest proves it. After changing owners, marks or a trade flag, run it and update `FAIR` in `marks.js`.
+- Three things of one decade that agree must always be one person's, from the tags alone, never from the words; the playtest proves it. After changing an owner's colour, sign, name or station run `node tools/deal.mjs` and paste its lines into `DEAL` in `marks.js`.
+- The desk has no limit. The first public version had one, and it filled with things nobody could place.
 - After changing a price run `node tools/balance.mjs`. The careful bot only knows what it has seen and heard, like a player; keep it honest.
 - Never break old saves: `Game.fromJSON` repairs missing fields, so add new state with a default there.
 

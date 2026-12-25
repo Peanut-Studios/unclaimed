@@ -1,6 +1,6 @@
 // The people whose things are in the pile, newest decades first. Text only: no rules here.
 // P(name, colour, sign, station, trade, portrait, story, things)
-// A thing is [drawing, name, what you notice, 1 if that line gives the trade away].
+// A thing is [drawing, name, what you notice, 1 if that line hints at the trade (for the writer; no rule uses it)].
 export const P = (name, color, sign, station, trade, face, story, things) => ({ name, color, sign, station, trade, face, story, things });
 
 export const D2020 = [

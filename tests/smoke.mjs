@@ -46,15 +46,16 @@ const play = (until, max) => page.evaluate(([goal, ms]) => {
   const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; };
   const press = (el) => { const [x, y] = mid(el); const hit = document.elementFromPoint(x + box.left, y + box.top); if (hit !== el && !el.contains(hit)) { missed = `${el.className || el.id} is covered by ${hit && (hit.id || hit.className)}`; return; } at('pointerdown', x, y); at('pointerup', x, y); hit.click(); };
   const tab = (t) => { if (__pw.app.ui.tab !== t) press(document.querySelector(`[data-tab=${t}]`)); }; const q = (s) => document.querySelector(s); const place = (to) => (to === 'pile' ? [420, 560] : mid(q(to === 'desk' ? '#deskHead' : to === 'long' ? '#long p' : `[data-box="${to}"] .label`)));
+  const held = (id) => { const t = q(`[data-thing="${id}"]`); t.scrollIntoView({ block: 'nearest' }); return t; };
   while (!missed && performance.now() - t0 < ms) {
     if (__pw.app.ui.claimOpen) { press(q('[data-act=closeClaim]')); if (goal === 'claim') return { done: true }; } if (g.left <= goal || g.longReady) return { done: true };
     const a = bot.next(g); if (done[a.act] !== undefined) done[a.act]++; const before = JSON.stringify([g.left, g.coins, g.desk, g.boxes]); tab(a.act === 'buy' ? 'stores' : 'desk');
     if (a.act === 'sweep') { at('pointermove', ...a.path[0]); at('pointerdown', ...a.path[0]); if (!g.hand) { at('pointerup', ...a.path[0]); bot.do(g, a); __pw.sync(); done.byRule++; } else { for (const p of a.path) at('pointermove', ...p); at('pointerup', ...a.path[a.path.length - 1]); } }
     else if (a.act === 'buy') press(q(`[data-act=buy][data-id=${a.id}]`));
-    else if (a.act === 'tie') { const b = g.boxes[a.box]; const ids = b.things.slice(); const keep = g.drain; let said = null; g.drain = () => { const e = keep.call(g); said = e.find((x) => x.type === 'tangled') || said; return e; }; press(q(`[data-act=tie][data-i="${a.box}"]`)); g.drain = keep; if (said) bot.learn(b, ids, said); if (goal === 'claim' && __pw.app.ui.claimOpen) return { done: true }; }
-    else if (a.act === 'sniff') { press(q(`[data-thing="${a.id}"]`)); press(q('#dog')); }
+    else if (a.act === 'tie') { press(q(`[data-act=tie][data-i="${a.box}"]`)); if (goal === 'claim' && __pw.app.ui.claimOpen) return { done: true }; }
+    else if (a.act === 'sniff') { press(held(a.id)); press(q('#dog')); bot.scent(g, a.id, g.dog.trip > 0 ? g.dog.id : undefined); }
     else if (a.act === 'move' || a.act === 'take') {
-      const from = a.act === 'take' ? [a.x, a.y] : mid(q(`[data-thing="${a.id}"]`));
+      const from = a.act === 'take' ? [a.x, a.y] : mid(held(a.id));
       const under = a.act === 'take' ? __pw.app.input.aim(...from) : null; if (under && under.id !== a.id) { g.take(a.id, a.x, a.y, a.to); __pw.sync(); done.byRule++; } // something lies half over it: a person would point beside the middle
       else { const to = place(a.to); at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); at('pointermove', ...to); at('pointerup', ...to); }
     }
@@ -73,7 +74,17 @@ await leg(4300); await look('09-early'); await page.click('[data-tab=stores]'); 
   const s = await state(); await page.evaluate(() => __pw.saver.save(__pw.game)); const again = await open('?manual', { context: page.context() }); await again.screenshot({ path: 'build/screens/12-welcome-back.png' }).catch(() => {}); const l = await again.evaluate(() => __pw.game.left);
   ok(l === s.left, `a new page goes on where the last one stopped (${l} and ${s.left})`); await again.close();
 }
-await leg(2500); await look('13-middle'); await leg(900);
+await leg(2500); await look('13-middle');
+{ // a wrong box says what does not agree, and the desk sorts itself into piles
+  const saved = await page.evaluate(() => JSON.stringify(__pw.game.toJSON())); await page.evaluate(() => { __pw.still(false); __pw.app.ui.closeClaim(); const g = __pw.game; const free = g.heap.items.filter((i) => i.tagged >= 0 && !i.gone && g.thing(i.id).owner < 120).sort((a, b) => a.decade - b.decade).slice(0, 34); for (const i of free) g.fetch(i.id, 'dog'); __pw.sync(); });
+  await pause(500); await shot('19-desk'); const seen = () => page.locator('#desk .thing').count(); const n = await seen(); ok(n === (await state()).desk && n >= 34, `everything on the desk is laid out (${n})`);
+  ok(await page.isVisible('#deskMove'), 'a long desk has arrows'); await page.click('[data-act=deskDown]'); ok(await page.evaluate(() => document.getElementById('desk').scrollTop) > 0, 'which scroll it'); await page.click('[data-act=pileBy][data-k=m]'); await shot('20-piles');
+  ok(await page.evaluate(() => [...document.querySelectorAll('#desk .pile')].every((p) => new Set([...p.querySelectorAll('.thing')].map((t) => { const x = __pw.game.thing(Number(t.dataset.thing)); return x.marks.includes('m') ? x.owner === 120 ? 'l' : __pw.app.ui.icon && p.querySelector('.name').textContent : 'none'; })).size === 1)), 'piles hold one sign each'); await page.click('#desk .year'); ok(await seen() < n, 'a click folds ten years away'); await page.click('#desk .year'); await page.click('[data-act=pileBy][data-k=y]');
+  await page.evaluate(() => { const g = __pw.game; const b = g.boxes[0]; for (const id of b.things.slice()) g.move(id, 'desk'); const l = g.desk.filter((id) => g.thing(id).owner < 120); const a = l[0]; const mate = l.find((id) => id !== a && g.thing(id).owner === g.thing(a).owner); const odd = l.filter((id) => g.thing(id).owner !== g.thing(a).owner).slice(0, mate ? 2 : 3); for (const id of [a, mate, ...odd]) if (id !== undefined) g.move(id, 0); __pw.sync(); });
+  await page.click('[data-act=tie][data-i="0"]'); await pause(120); ok(/do not agree|different years/.test(await page.textContent('#toasts')), 'a wrong box says what does not agree'); ok(await page.evaluate(() => { const s = document.getElementById('stage'); const b = document.querySelector('#boxes .box').getBoundingClientRect(); return !s.scrollLeft && !document.getElementById('panel').scrollLeft && b.width < 210; }), 'a long label does not push the page about'); await page.evaluate(() => __pw.app.scene.settle()); await pause(300); await shot('21-clash');
+  await page.evaluate((s) => { __pw.use(__pw.Game.fromJSON(JSON.parse(s))); __pw.still(true); }, saved);
+}
+ await leg(900);
 await page.evaluate(() => __pw.still(false)); await page.mouse.move(430, 610); await pause(200); await shot('14-lamp'); await page.evaluate(() => __pw.still(true));
 await leg(12); await look('15-last-box'); ok((await state()).people === 120, 'all 120 people came');
 await page.click('[data-act=finish]'); await pause(150); await shot('16-passenger'); for (let i = 0; i < 3; i++) await page.click('[data-act=endNext]'); await pause(100); await shot('17-ending'); ok((await state()).ended && (await state()).left === 0, 'the night ends with nothing on the floor');

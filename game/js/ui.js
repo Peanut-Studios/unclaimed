@@ -10,8 +10,11 @@ export const fmt = (n) => { n = Math.floor(n); return n < 100000 ? n.toLocaleStr
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
+const PILES = [['y', 'Years'], ['c', 'Colour'], ['m', 'Sign'], ['i', 'Initials'], ['s', 'Station']];
+const QUESTION = { d: 'ten years', c: 'colours', m: 'signs', i: 'initials', s: 'stations' };
+
 export class UI {
-  constructor(game) { this.game = game; this.tab = 'desk'; this.sel = null; this.icons = new Map(); this.year = 0; this.face = null; this.shownLeft = -1; this.res = 1.6; }
+  constructor(game) { this.game = game; this.tab = 'desk'; this.sel = null; this.icons = new Map(); this.year = 0; this.face = null; this.shownLeft = -1; this.res = 1.6; this.pileBy = 'y'; this.shut = new Set(); }
 
   // A thing's picture as its own small canvas. Drawn once, then copied.
   icon(look, size) {
@@ -51,20 +54,41 @@ export class UI {
   }
 
   deskTab() {
-    const g = this.game; const boxes = $('boxes');
+    const g = this.game; const boxes = $('boxes'); boxes.classList.toggle('many', g.boxes.length > 4);
     boxes.replaceChildren(...g.boxes.map((b, i) => {
-      const e = el('div', `box${b.things.length === BOX ? ' ready' : ''}`); e.dataset.box = i; const slots = el('div', 'slots'); for (let n = 0; n < BOX; n++) { const s = el('div', 'slot'); if (b.things[n] !== undefined) { const t = this.thingEl(b.things[n], 52, false); if (b.wrong && b.wrong.includes(b.things[n])) t.classList.add('bad'); s.append(t); } slots.append(s); } e.append(slots, this.labelEl(b.things));
-      if (b.things.length === BOX) { const t = el('button', 'tie', b.tries ? 'Tie it up again' : 'Tie it up'); t.dataset.act = 'tie'; t.dataset.i = i; e.append(t); } return e;
+      const e = el('div', `box${b.things.length === BOX ? ' ready' : b.things.length ? '' : ' empty'}`); e.dataset.box = i; const slots = el('div', 'slots'); for (let n = 0; n < BOX; n++) { const s = el('div', 'slot'); if (b.things[n] !== undefined) { const t = this.thingEl(b.things[n], 52, false); s.append(t); } slots.append(s); } e.append(slots, this.labelEl(b.things));
+      if (b.things.length === BOX) { const t = el('button', 'tie', b.tries ? 'Try again' : 'Tie it up'); t.dataset.act = 'tie'; t.dataset.i = i; e.append(t); } return e;
     }));
-    const long = $('long'); long.hidden = !g.longSeen || g.ended; if (g.longSeen) { const s = el('div', 'slots'); for (let n = 0; n < PASSENGER.things.length; n++) { const q = el('div', 'slot'); if (g.long[n] !== undefined) q.append(this.thingEl(g.long[n], 34, false)); s.append(q); } const p = el('p', '', g.longReady ? '' : g.long.length >= 12 ? 'All twelve. He will come when the floor is clear.' : 'Things marked with a lantern. No name, no date. Keep them here.'); long.replaceChildren(p, s); if (g.longReady) { const b = el('button', '', 'Open the window'); b.dataset.act = 'finish'; b.style.cssText = 'width:100%;margin-bottom:5px'; long.prepend(b); } }
-    const room = g.val('desk'); this.text($('deskHead'), `The desk<span>${g.desk.length} of ${room}</span>`); const slots = []; for (let n = 0; n < Math.max(room, g.desk.length); n++) { const s = el('div', 'slot'); if (g.desk[n] !== undefined) s.append(this.thingEl(g.desk[n], 58, true)); slots.push(s); } $('desk').replaceChildren(...slots); $('desk').classList.toggle('tight', slots.length > 21);
+    const long = $('long'); long.hidden = !g.longSeen || g.ended; if (g.longSeen) { const s = el('div', 'slots'); for (let n = 0; n < PASSENGER.things.length; n++) { const q = el('div', 'slot'); if (g.long[n] !== undefined) q.append(this.thingEl(g.long[n], 34, false)); s.append(q); } const p = el('p', '', g.longReady ? '' : g.long.length >= 12 ? 'All twelve. He will come when the floor is clear.' : 'Things with a lantern. No name, no date. Keep them here.'); long.replaceChildren(p, s); if (g.longReady) { const b = el('button', '', 'Open the window'); b.dataset.act = 'finish'; b.style.cssText = 'width:100%;margin-bottom:5px'; long.prepend(b); } }
+    this.piles();
   }
 
-  // The box's label lists every mark inside. Two different answers to one question show up in red.
+  // The desk never fills. It is laid out by ten years, newest first, and inside those in little piles by the chosen mark.
+  piles() {
+    const g = this.game; this.text($('deskHead'), `The desk<span>${g.desk.length ? `${g.desk.length} tagged thing${g.desk.length > 1 ? 's' : ''}` : ''}</span>`);
+    const sort = $('sort'); sort.hidden = g.desk.length < 5; if (!sort.children.length) { sort.append('Piles by'); for (const [k, name] of PILES) { const b = el('button', '', name); b.dataset.act = 'pileBy'; b.dataset.k = k; sort.append(b); } } for (const b of sort.querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === this.pileBy);
+    const parts = []; const tagged = g.desk.map((id) => [id, g.thing(id)]); const lantern = tagged.filter(([, t]) => t.owner === PASSENGER_ID);
+    const years = DECADES.map((d, i) => [d.name, i, tagged.filter(([, t]) => t.decade === i && t.owner !== PASSENGER_ID)]); if (lantern.length) years.unshift(['No date', -1, lantern]);
+    for (const [name, i, list] of years) {
+      if (!list.length) continue; const shut = this.shut.has(i); const head = el('button', 'year', `<b>${shut ? '&#9656;' : '&#9662;'}</b> ${name}<small>${list.length}</small>`); head.dataset.act = 'fold'; head.dataset.i = i; head.setAttribute('aria-expanded', !shut); parts.push(head); if (shut) continue;
+      const by = new Map(); for (const [id, t] of list) { const v = this.pileBy === 'y' ? '' : shown(t)[this.pileBy] || ''; if (!by.has(v)) by.set(v, []); by.get(v).push(id); }
+      const row = el('div', 'piles'); for (const [v, ids] of [...by].sort((a, b) => !a[0] - !b[0] || (a[0] < b[0] ? -1 : 1))) { const p = el('div', 'pile'); if (this.pileBy !== 'y') p.append(this.pileName(v)); const things = el('div', 'things'); for (const id of ids) { const s = el('div', 'slot'); s.append(this.thingEl(id, 58, true)); things.append(s); } p.append(things); row.append(p); } parts.push(row);
+    }
+    if (!parts.length) parts.push(el('p', 'none', 'Click a tagged thing in the pile and it lands here. There is always room.')); $('desk').replaceChildren(...parts); this.arrows();
+  }
+  pileName(v) { const e = el('span', 'name'); if (!v) e.textContent = 'not shown'; else if (this.pileBy === 'c') { const c = el('i', 'sw'); c.style.background = COLORS[v]; e.append(c, v); } else if (this.pileBy === 'm') e.append(this.signIcon(v), SIGN_NAMES[v]); else e.textContent = v; return e; }
+  // Scrolls the desk so that a thing can be seen.
+  reveal(id) { const t = $('desk').querySelector(`[data-thing="${id}"]`); if (t && this.tab === 'desk') t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  arrows() { const d = $('desk'); $('deskMove').hidden = d.scrollHeight <= d.clientHeight + 2; }
+
+  // The box's label lists every mark inside. Two different answers to one question show up first, in red.
   labelEl(ids) {
     const l = this.game.label(ids); const e = el('div', 'label'); if (!ids.length) { e.innerHTML = '<i style="opacity:.55">Empty box</i>'; return e; }
-    const word = (list) => { for (const w of list) e.append(el('i', list.length > 1 ? 'bad' : '', esc(w))); }; word(l.d.map((d) => d.slice(2))); for (const c of l.c) { const s = el('i', 'sw'); s.style.background = COLORS[c]; if (l.c.length > 1) s.style.boxShadow = '0 0 0 2.5px #c9402e'; e.append(s); } for (const m of l.m) { const c = this.signIcon(m); if (l.m.length > 1) c.style.boxShadow = '0 0 0 2px #c9402e'; e.append(c); } word(l.i); word(l.s); return e;
+    const word = (list) => { for (const w of list) e.append(el('i', list.length > 1 ? 'bad' : '', esc(w))); }; const say = { d: () => word(l.d), i: () => word(l.i), s: () => word(l.s) }; say.c = () => { for (const c of l.c) { const s = el('i', 'sw'); s.style.background = COLORS[c]; if (l.c.length > 1) s.style.boxShadow = '0 0 0 2.5px #c9402e'; e.append(s); } }; say.m = () => { for (const m of l.m) { const c = this.signIcon(m); if (l.m.length > 1) c.style.boxShadow = '0 0 0 2px #c9402e'; e.append(c); } }; for (const k of ['d', 'c', 'm', 'i', 's'].sort((p, q) => (l[q].length > 1) - (l[p].length > 1))) say[k](); return e;
   }
+
+  // What does not agree in a wrong box, in words.
+  clashText({ mark, says }) { const name = (v) => (mark === 'm' ? SIGN_NAMES[v] : mark === 'd' ? `the ${v}` : v); const two = says.slice(0, 2).map(name).join(' and '); return mark === 'd' ? `These are from different years: ${two}.` : `These do not agree. Two different ${QUESTION[mark]}: ${two}.`; }
 
   // ---------------------------------------------------------------- stores
   stores(force) {
@@ -87,10 +111,10 @@ export class UI {
   // ---------------------------------------------------------------- cards
   marksEl(t) {
     const s = shown(t); const m = el('div', 'marks'); const add = (node, text) => { const e = el('span'); if (node) e.append(node); e.append(text); m.append(e); };
-    if (s.c) { const c = el('i', 'sw'); c.style.background = COLORS[s.c]; add(c, s.c[0].toUpperCase() + s.c.slice(1)); } if (s.m) add(this.signIcon(s.m), SIGN_NAMES[s.m]); if (s.i) add(null, `Initials ${s.i}`); if (s.s) add(null, `Ticket from ${s.s}`); return m;
+    if (t.date) add(null, DECADES[t.decade].name); if (s.c) { const c = el('i', 'sw'); c.style.background = COLORS[s.c]; add(c, s.c[0].toUpperCase() + s.c.slice(1)); } if (s.m) add(this.signIcon(s.m), SIGN_NAMES[s.m]); if (s.i) add(null, `Initials ${s.i}`); if (s.s) add(null, `Ticket from ${s.s}`); return m;
   }
   card(id, x, y) {
-    const c = $('card'); if (this.cardId !== id) { this.cardId = id; const t = this.game.thing(id); c.className = ''; const top = el('div', 'top'); const words = el('div', '', `<h3>${esc(t.name)}</h3><div class="date">${t.date ? `Handed in ${t.date}` : 'No date. Nobody saw it handed in.'}</div>`); top.append(this.icon(lookOf(t), 78), words); c.replaceChildren(top, el('p', '', esc(t.text)), this.marksEl(t)); }
+    const c = $('card'); if (this.cardId !== id) { this.cardId = id; const t = this.game.thing(id); c.className = ''; const top = el('div', 'top'); const words = el('div', '', `<h3>${esc(t.name)}</h3><div class="date">${t.date ? `Handed in ${t.date}` : 'No date. Nobody saw it handed in.'}</div>`); top.append(this.icon(lookOf(t), 78), words); c.replaceChildren(top, this.marksEl(t), el('p', '', esc(t.text))); }
     this.placeCard(x, y);
   }
   tip(html, x, y) { const c = $('card'); if (this.cardId !== html) { this.cardId = html; c.className = 'tip'; c.innerHTML = html; } this.placeCard(x, y); }
@@ -109,7 +133,7 @@ export class UI {
 
   // One line at the bottom until the player has done each thing once.
   hint() {
-    const g = this.game; const lines = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', 'Point at things to read them. Drag what belongs to <b>one person</b> into a box.', 'Everybody left <b>four things</b> in the same ten years. Fill the box and tie it up.'];
+    const g = this.game; const lines = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', 'Point at things to read them. Drag what belongs to <b>one person</b> into a box.', 'Everybody left <b>four things</b> in the same ten years. Two tags can agree by chance. <b>Three never do.</b>'];
     let t = lines[g.step] || ''; if (g.step >= 1 && !Object.values(g.up).some(Boolean) && UPGRADES.some((u) => g.canBuy(u.id)) && this.tab !== 'stores') t = 'You have been paid. Open the <b>Stores</b> for bigger hands.'; this.text($('hint'), t);
   }
 
@@ -124,7 +148,7 @@ export class UI {
   closeModal() { $('modal').className = ''; }
   get modalOpen() { return $('modal').classList.contains('on'); }
   title(saved) { this.modal('title', `<h1>UN&shy;CLAIMED</h1><p>${TOTAL.toLocaleString('en-US')} lost things on the floor.<br>${OWNERS.length} people who never came back for them.<br>One night to find out who they were.</p><div class="btns"><button data-act="begin">${saved ? 'Back to work' : 'Start the shift'}</button>${saved ? `<button class="quiet" data-act="fresh">New game</button>` : ''}</div>`); }
-  letter() { this.modal('', `<h2>For the new night clerk</h2><p>Welcome to Lost Property. Everything left on the trains since 1911 is on the floor behind you. The office closes for good at six.</p><p>Plain things go on the shelves. <b>Tagged things belonged to somebody.</b> People on this line mark what is theirs: a colour, a little sign, their initials, their station. Read them, work out which four things had the same owner, and box them up. They will come. They always do.</p><p>There is a dog somewhere.</p><div class="btns"><button data-act="closeModal">Put the lamp on</button></div>`); }
+  letter() { this.modal('', `<h2>For the new night clerk</h2><p>Welcome to Lost Property. Everything left on the trains since 1911 is on the floor behind you. The office closes for good at six, but do not hurry: tonight the clock only moves when the pile does.</p><p>Plain things go on the shelves. <b>Tagged things belonged to somebody.</b> People on this line mark what is theirs: a colour, a little sign, their initials, their station. A tag shows two or three of these, never all four.</p><p>Four things from the same ten years make a box. <b>If all four agree, they are one person\'s, every time.</b> Two may agree by chance. Tie it up and they will come. They always do.</p><p>There is a dog somewhere. His nose is never wrong.</p><div class="btns"><button data-act="closeModal">Put the lamp on</button></div>`); }
   stats() { const g = this.game; const s = g.stats; const t = Math.round(g.time / 60); return `<dl><dt>Time on shift</dt><dd>${t >= 60 ? `${Math.floor(t / 60)} h ${t % 60} min` : `${t} min`}</dd><dt>People who came back</dt><dd>${g.peopleDone} of ${OWNERS.length}</dd><dt>Boxes right the first time</dt><dd>${s.first}</dd><dt>Best armful</dt><dd>${s.bestArmful} things, ${fmt(s.bestPay)} coins</dd><dt>Swallowed by the tube</dt><dd>${fmt(s.tube)}</dd><dt>Dug up by Parcel</dt><dd>${s.dog}</dd></dl>`; }
   settings(audio) { this.modal('', `<h2>The office</h2>${this.stats()}<div class="btns"><button class="quiet" data-act="sound">Sound: ${audio.on ? 'on' : 'off'}</button><button class="quiet" data-act="music">Music: ${audio.music ? 'on' : 'off'}</button></div><p>Your shift saves itself. To carry it to another computer, copy this code, or paste one here.</p><textarea id="code" spellcheck="false" aria-label="Save code"></textarea><div class="btns"><button class="quiet" data-act="copy">Copy my code</button><button class="quiet" data-act="paste">Load a code</button><button class="quiet" data-act="fresh">New game</button><button data-act="closeModal">Back</button></div>`); }
   sure() { this.modal('', '<h2>Start again?</h2><p>All 5,000 things go back on the floor, and everybody forgets they came.</p><div class="btns"><button class="quiet" data-act="reset">Start again</button><button data-act="closeModal">Keep going</button></div>'); }

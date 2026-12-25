@@ -5,10 +5,10 @@ Page: `art.js` sprites and portraits, `scene.js` canvases, `ui.js` HTML, `input.
 
 ## Rules
 - `Game(seed)`: methods `startSweep(id)`, `sweep(x, y)`, `endSweep()`, `take(id, x, y, to)`, `move(id, to, x, y)`, `tie(box)`, `buy(id)`, `point(kind)`, `sniff(id)`, `finish()`, `tick(dt)`. `to` is `'desk'`, `'pile'`, `'long'` or a box number.
-- State changes only there. Every change emits events; the page reads them with `drain()`: grab, fall, shelved, tube, shelfUp, took, moved, putBack, deskFull, refused, boxReady, tangled, claimed, decade, longBox, lastBox, end, bought, pointed, tubeDry, dogOff, dogBack, dogReady, dogNothing.
+- State changes only there. Every change emits events; the page reads them with `drain()`: grab, fall, shelved, tube, shelfUp, took, moved, putBack, refused, boxReady, tangled, claimed, decade, longBox, lastBox, end, bought, pointed, tubeDry, dogOff, dogBack, dogReady, dogNothing.
 - `left` = 5,000 minus shelves minus boxes that went home. It always adds up, also after loading a save.
 - The pile is the same for everybody (fixed seed), so a save only stores what is gone and what tumbled.
-- `marks.js`: `FAIR` remembers the attempt that gave each decade a fair set of marks. After changing owners or marks the playtest prints the new number to put there.
+- `marks.js`: `DEAL` says which marks each thing shows, one digit per thing. `tools/deal.mjs` makes it, the playtest proves it. `took` events carry `how`: hand, sweep or dog. `clash(things)` names the first question a box answers in two ways.
 - The heap: coordinates are stage units (1280 x 720). `exposed(it)` says whether a hand can get at a thing. Things that lose their support fall and land on top; an unsupported thing must wake whatever rested on it, or old things surface.
 
 ## Drawing

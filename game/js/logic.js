@@ -13,7 +13,7 @@ export class Game {
     this.shelves = KINDS.map(() => 0); this.shelfTotal = KINDS.map((_, k) => this.heap.items.filter((it) => it.kind === k).length);
     this.desk = []; this.boxes = [{ things: [], tries: 0 }, { things: [], tries: 0 }, { things: [], tries: 0 }]; this.long = []; // the Passenger's box
     this.solved = {}; // owner id -> { first: right the first time, at: seconds }
-    this.hand = null; // { kinds, ids } while the player is sweeping
+    this.hand = null; // { kinds, ids, tags } while the player is sweeping; tags: how many tagged things came along
     this.tubeKind = -1; this.tubeIn = 0; this.dog = { rest: 0, trip: 0, id: -1 };
     this.stats = { armfuls: 0, full: 0, bestArmful: 0, bestPay: 0, first: 0, tangled: 0, dog: 0, tube: 0 };
     this.step = 0; this.ended = false; // step: how far the opening hints have got
@@ -44,9 +44,12 @@ export class Game {
   }
 
   // ------------------------------------------------------------ sweeping up ordinary things
-  startSweep(id) {
-    const it = this.item(id); if (this.hand || !it || it.gone || it.kind < 0 || !this.heap.exposed(it)) return false;
-    this.hand = { kinds: [it.kind], ids: [] }; this.pickUp([it]); return true;
+  // What you can point at you can pick up: open to the hand, or on top right under the pointer.
+  open(it, px, py) { return this.heap.exposed(it) || (px !== undefined && this.heap.topAt(px, py) === it); }
+
+  startSweep(id, px, py) {
+    const it = this.item(id); if (this.hand || !it || it.gone || it.kind < 0 || !this.open(it, px, py)) return false;
+    this.hand = { kinds: [it.kind], ids: [], tags: 0 }; this.pickUp([it]); return true;
   }
 
   pickUp(list) {
@@ -61,8 +64,13 @@ export class Game {
   sweep(x, y) {
     const h = this.hand; if (!h || h.ids.length >= this.val('hands')) return 0;
     if (h.kinds.length < this.val('trolley')) { const t = this.heap.topAt(x, y); if (t && t.kind >= 0 && !h.kinds.includes(t.kind)) h.kinds.push(t.kind); }
-    return this.pickUp(this.heap.reach(x, y, this.val('reach'), (it) => h.kinds.includes(it.kind)));
+    const got = this.pickUp(this.heap.reach(x, y, this.val('reach'), (it) => h.kinds.includes(it.kind)));
+    const room = this.val('desk') - h.tags; if (room > 0) for (const it of this.heap.reach(x, y, this.val('reach'), (t) => t.tagged >= 0).slice(0, room)) { h.tags++; this.fetch(it.id, 'sweep'); }
+    return got;
   }
+
+  // Brings a tagged thing from the pile to the desk without asking whether a hand could reach it.
+  fetch(id, how) { const falls = this.heap.take([id]); this.desk.push(id); this.emit('took', { id, to: 'desk', how }); this.fell(falls); this.noticeLong(id); }
 
   endSweep() {
     const h = this.hand; if (!h) return 0; this.hand = null; const n = h.ids.length; const full = n >= this.val('hands');
@@ -74,22 +82,23 @@ export class Game {
   // ------------------------------------------------------------ tagged things: pile, desk, boxes
   // Can a tagged thing be taken from the pile: in reach, or glowing under the lamp at the pointer.
   canTake(id, px, py) {
-    const it = this.item(id); if (!it || it.gone || it.tagged < 0) return false; if (this.heap.exposed(it)) return true;
+    const it = this.item(id); if (!it || it.gone || it.tagged < 0) return false; if (this.open(it, px, py)) return true;
     const r = this.val('lamp'); return r > 0 && px !== undefined && Math.hypot(it.x - px, it.y - py) <= r;
   }
 
   glows(px, py) { const r = this.val('lamp'); return r ? [...this.heap.near(px - r, py - r, px + r, py + r)].map((id) => this.item(id)).filter((it) => it.tagged >= 0 && Math.hypot(it.x - px, it.y - py) <= r && !this.heap.exposed(it)) : []; }
 
-  get deskFull() { return this.desk.length >= this.val('desk'); }
-
   // Takes a tagged thing out of the pile, to the desk or straight into a box (or the long box).
   take(id, px, py, to = 'desk') {
     if (!this.canTake(id, px, py)) return false;
-    if (to === 'desk' && this.deskFull) { this.emit('deskFull'); return false; }
-    if (to === 'long' && this.thing(id).owner !== PASSENGER_ID) { this.emit('refused', { why: 'long' }); return false; }
-    if (typeof to === 'number' && (!this.boxes[to] || this.boxes[to].things.length >= BOX)) { this.emit('refused', { why: 'boxFull', box: to }); return false; }
-    const falls = this.heap.take([id]); this.desk.push(id); this.emit('took', { id, to }); this.fell(falls);
-    if (this.step === 1) this.step = 2; this.noticeLong(id); if (to !== 'desk') this.move(id, to); return true;
+    if (this.refuse(id, to)) return false; this.fetch(id, 'hand');
+    if (this.step === 1) this.step = 2; if (to !== 'desk') this.move(id, to); return true;
+  }
+
+  // Why a thing may not go there: the long box takes only lantern things, and they go nowhere else; a box holds four.
+  refuse(id, to) {
+    const lantern = this.thing(id).owner === PASSENGER_ID; const why = to === 'long' && !lantern ? 'long' : typeof to === 'number' && lantern ? 'lantern' : typeof to === 'number' && (!this.boxes[to] || this.boxes[to].things.length >= BOX) ? 'boxFull' : null;
+    if (why) this.emit('refused', { why, box: to }); return !!why;
   }
 
   noticeLong(id) { if (this.thing(id).owner === PASSENGER_ID && !this.longSeen) { this.longSeen = true; this.emit('longBox'); } }
@@ -98,12 +107,10 @@ export class Game {
 
   // Moves a held thing: to = 'desk', 'pile' (with x, y), 'long' or a box number.
   move(id, to, x, y) {
-    const from = this.where(id); if (!from) return false; const passenger = this.thing(id).owner === PASSENGER_ID;
+    const from = this.where(id); if (!from) return false;
     const target = to === 'desk' ? this.desk : to === 'long' ? this.long : to === 'pile' ? null : this.boxes[to] && this.boxes[to].things;
     if (target === from || target === undefined) return false;
-    if (to === 'long' && !passenger) { this.emit('refused', { why: 'long' }); return false; }
-    if (to === 'desk' && this.deskFull) { this.emit('deskFull'); return false; }
-    if (typeof to === 'number' && target.length >= BOX) { this.emit('refused', { why: 'boxFull', box: to }); return false; }
+    if (this.refuse(id, to)) return false;
     from.splice(from.indexOf(id), 1);
     if (to === 'pile') { this.heap.drop(id, x, y); this.emit('putBack', { id }); } else { target.push(id); this.emit('moved', { id, to }); }
     if (typeof to === 'number' && this.step === 2) this.step = 3; if (typeof to === 'number' && target.length === BOX) this.emit('boxReady', { box: to });
@@ -117,16 +124,19 @@ export class Game {
     return out;
   }
 
-  // Ties up a full box. Right: its owner comes. Wrong: you learn a little more each time.
+  // The question the things in a box answer in two different ways, or null: { mark, says }. Three or more things that agree
+  // are always one person's (marks.js), so a wrong box always has one.
+  clash(list) { const l = this.label(list); const mark = Object.keys(l).find((k) => l[k].length > 1); return mark ? { mark, says: l[mark] } : null; }
+
+  // Ties up a full box. Right: its owner comes. Wrong: you hear what does not agree, and the second time which things are odd.
   tie(n) {
     const b = this.boxes[n]; if (!b || b.things.length < BOX) return null; const count = {};
     for (const id of b.things) { const o = this.thing(id).owner; count[o] = (count[o] || 0) + 1; }
     const best = Number(Object.keys(count).sort((x, y) => count[y] - count[x])[0]); const wrong = b.things.filter((id) => this.thing(id).owner !== best);
-    if (wrong.length || best === PASSENGER_ID) {
+    if (wrong.length) {
       b.tries++; this.stats.tangled++;
-      // The second time, the odd ones are named and go back to the desk while there is room.
-      const odd = b.tries >= 2 && count[best] > 1 ? wrong : []; for (const id of odd) if (!this.deskFull) this.move(id, 'desk');
-      this.emit('tangled', { box: n, tries: b.tries, wrong: wrong.length, most: count[best], odd }); return false;
+      const clash = this.clash(b.things); const odd = b.tries >= 2 && count[best] > 1 ? wrong : []; for (const id of odd) this.move(id, 'desk');
+      this.emit('tangled', { box: n, tries: b.tries, clash, odd }); return false;
     }
     const o = OWNERS[best]; const first = b.tries === 0; const before = this.decadeDone(o.decade);
     this.solved[best] = { first, at: Math.round(this.time) }; if (first) this.stats.first++;
@@ -153,16 +163,11 @@ export class Game {
 
   point(kind) { if (!this.up.tube) return false; this.tubeKind = kind; this.emit('pointed', { kind }); return true; }
 
-  // The dog digs out a thing that shares a mark with the one he sniffed, from the same ten years. Often a friend's, not always.
+  // The dog's nose knows its owner: he digs out another thing of the same person, always. When none are left in the pile,
+  // the others are on the desk or in a box, and he says so without needing a rest.
   sniff(id) {
-    if (!this.up.dog || this.dog.rest > 0 || this.dog.trip > 0 || !this.where(id)) return false; const t = this.thing(id); const mine = shown(t);
-    const same = []; const other = [];
-    for (const it of this.heap.items) {
-      if (it.gone || it.tagged < 0) continue; const o = THINGS[it.tagged]; const s = shown(o);
-      if (o.owner !== PASSENGER_ID && o.decade !== t.decade) continue;
-      if (Object.keys(mine).some((k) => s[k] === mine[k])) (o.owner === t.owner ? same : other).push(it.id);
-    }
-    const pool = same.length && (!other.length || this.rng.next() < 0.6) ? same : other;
+    if (!this.up.dog || this.dog.rest > 0 || this.dog.trip > 0 || !this.where(id)) return false; const { owner } = this.thing(id);
+    const pool = this.heap.items.filter((it) => !it.gone && it.tagged >= 0 && THINGS[it.tagged].owner === owner).map((it) => it.id);
     if (!pool.length) { this.emit('dogNothing'); return false; }
     this.dog = { rest: 0, trip: RULES.dogTrip, id: this.rng.pick(pool) }; this.stats.dog++; this.emit('dogOff', { id: this.dog.id }); return true;
   }
@@ -173,11 +178,7 @@ export class Game {
       this.dog.trip -= dt;
       if (this.dog.trip <= 0) {
         const { id } = this.dog; this.dog = { rest: this.val('dog'), trip: 0, id: -1 };
-        if (!this.item(id).gone) {
-          const falls = this.heap.take([id]);
-          if (this.deskFull) { this.heap.drop(id, 150 + this.rng.next() * 60, 600); this.emit('dogBack', { id, desk: false }); } else { this.desk.push(id); this.emit('dogBack', { id, desk: true }); this.noticeLong(id); }
-          this.fell(falls);
-        }
+        if (!this.item(id).gone) this.fetch(id, 'dog'); this.emit('dogBack', { id });
       }
     } else if (this.dog.rest > 0) { this.dog.rest = Math.max(0, this.dog.rest - dt); if (!this.dog.rest) this.emit('dogReady'); }
     if (this.up.tube && this.tubeKind >= 0) {
@@ -206,7 +207,8 @@ export class Game {
     // Each held thing goes back where it was. Anything the save lost track of returns to the pile, so the count always adds up.
     const tagged = new Map(g.heap.items.filter((it) => it.tagged >= 0).map((it) => [it.id, it])); const seen = new Set();
     const keep = (list, to, max) => { for (const id of list || []) { const it = tagged.get(id); if (it && it.gone && !seen.has(id) && !g.solved[THINGS[it.tagged].owner] && to.length < max) { seen.add(id); to.push(id); } } };
-    keep(d.desk, g.desk, 99); (d.boxes || []).forEach((b, i) => { if (g.boxes[i]) { keep(b.things, g.boxes[i].things, BOX); g.boxes[i].tries = num(b.tries); } }); keep(d.long, g.long, 12);
+    keep(d.desk, g.desk, THINGS.length); (d.boxes || []).forEach((b, i) => { if (g.boxes[i]) { keep(b.things, g.boxes[i].things, BOX); g.boxes[i].tries = num(b.tries); } }); keep(d.long, g.long, 12);
+    for (const b of g.boxes) for (const id of b.things.filter((x) => THINGS[g.item(x).tagged].owner === PASSENGER_ID)) { b.things.splice(b.things.indexOf(id), 1); g.desk.push(id); } // older saves allowed it
     for (const [id, it] of tagged) if (it.gone && !seen.has(id) && !g.solved[THINGS[it.tagged].owner] && !g.ended) g.heap.drop(id, 300 + (id % 260), 500);
     for (const id of d.hand || []) if (g.item(id) && g.item(id).gone) g.heap.drop(id, 300 + (id % 260), 500); // an armful in mid-air goes back
     for (const it of g.heap.items) if (it.kind >= 0 && it.gone) g.shelves[it.kind]++;

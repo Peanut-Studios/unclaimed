@@ -1,7 +1,7 @@
 // The playtest: the rules, the fairness of every puzzle, and whole games played by the bots.
 // Usage: node tests/playtest.mjs
 import { TOTAL, BOX, DECADES, OWNERS, PASSENGER, PASSENGER_ID, KINDS, UPGRADES, SIGN_NAMES } from '../game/js/data.js';
-import { THINGS, FAIR, solvable, sortings, shown } from '../game/js/marks.js';
+import { THINGS, relation, shown } from '../game/js/marks.js';
 import { THINGS as DRAWINGS, COLORS } from '../game/js/things.js';
 import { Game } from '../game/js/logic.js';
 import { play } from '../tools/balance.mjs';
@@ -23,13 +23,16 @@ for (const k of KINDS) for (const key of k.keys) ok(DRAWINGS[key], `${k.name}: d
 for (const u of UPGRADES) ok(DRAWINGS[u.icon] && u.costs.length === u.vals.length - 1 && u.costs.every((c, i) => !i || c > u.costs[i - 1]), `${u.name} has a picture and rising costs`);
 ok(THINGS.filter((t) => t.owner === PASSENGER_ID).length === 12 && PASSENGER.story.length === 3, 'the Passenger has twelve things and three pages');
 
-section('every decade can be sorted by reasoning, in exactly one way');
+section('when tags agree they are right');
 DECADES.forEach((d, i) => {
-  const l = THINGS.filter((t) => t.decade === i && t.owner !== PASSENGER_ID); const s = sortings(l);
-  ok(solvable(l), `${d.name}: reasoning alone sorts it`);
-  ok(s && s.length === 1 && s[0].every((q) => q.every((t) => t.owner === q[0].owner)), `${d.name}: one way to sort it, and it is the right one`);
-  ok(l[0].tries === FAIR[i], `${d.name}: FAIR in marks.js is stale, put ${l[0].tries} there`);
-  ok(l.every((t) => Object.keys(shown(t)).length >= 1), `${d.name}: every thing shows at least one mark`);
+  const l = THINGS.filter((t) => t.decade === i && t.owner !== PASSENGER_ID); const agree = l.map((a) => l.map((b) => relation(shown(a), shown(b)) >= 0)); const wrong = []; let pairs = 0;
+  // Three of different people never agree by accident; so neither do four. This holds for what can be seen on the tags alone.
+  for (let a = 0; a < 40; a++) for (let b = a + 1; b < 40; b++) { if (!agree[a][b]) continue; if (l[a].owner !== l[b].owner) pairs++; for (let c = b + 1; c < 40; c++) if (agree[a][c] && agree[b][c] && !(l[a].owner === l[b].owner && l[b].owner === l[c].owner)) wrong.push([l[a].name, l[b].name, l[c].name].join(' + ')); }
+  ok(!wrong.length, `${d.name}: three things agree by accident (${wrong[0]}). Run tools/deal.mjs`); ok(pairs > 3, `${d.name}: some pairs still mislead (${pairs})`);
+  for (const o of OWNERS.filter((p) => p.decade === i)) {
+    const own = l.filter((t) => t.owner === o.id); const got = [own[0]]; for (const x of got) for (const y of own) if (!got.includes(y) && relation(shown(x), shown(y)) > 0) got.push(y);
+    ok(got.length === BOX && own.every((t) => t.marks.length >= 2 && t.marks.length <= 3), `${o.name}: the four things hang together, with two or three marks each`);
+  }
 });
 
 section('the pile');
@@ -40,6 +43,8 @@ section('the pile');
   ok(open.filter((it) => it.decade <= 1).length > open.length * 0.9, 'the newest things are outside');
   const deep = g.heap.items.find((it) => it.decade === 11 && it.kind >= 0); ok(!g.startSweep(deep.id), 'a buried thing cannot be picked up');
   const deepTag = g.heap.items.find((it) => it.decade === 11 && it.tagged >= 0); ok(!g.take(deepTag.id, deepTag.x, deepTag.y), 'nor can a buried tag, without the lamp');
+  // What you can point at you can pick up, even when most of it is covered.
+  let dead = 0; for (let x = 100; x < 760; x += 13) for (let y = 260; y < 680; y += 13) { const it = g.heap.topAt(x, y); if (it && it.tagged >= 0 && !g.canTake(it.id, x, y)) dead++; if (it && it.kind >= 0) { if (g.startSweep(it.id, x, y)) { const { ids } = g.hand; g.hand = null; for (const id of ids) { const o = g.item(id); g.heap.drop(id, o.x, o.y); } } else dead++; } } ok(!dead, `nothing you can point at refuses to be picked up (${dead})`);
   g.up.lamp = 1; ok(g.canTake(deepTag.id, deepTag.x + 10, deepTag.y) && !g.canTake(deepTag.id, deepTag.x + 300, deepTag.y), 'the lamp reaches buried tags near the pointer');
 }
 
@@ -53,28 +58,34 @@ section('sweeping');
 
 section('boxes');
 {
-  const g = new Game(7); const own = (o) => g.heap.items.filter((it) => it.tagged >= 0 && g.thing(it.id).owner === o).map((it) => it.id); g.up.lamp = 4; g.up.desk = 5;
+  const g = new Game(7); const own = (o) => g.heap.items.filter((it) => it.tagged >= 0 && g.thing(it.id).owner === o).map((it) => it.id); g.up.lamp = 4;
   const grab = (id, to) => { const it = g.item(id); return g.take(id, it.x, it.y, to); };
   const a = own(0); const b = own(1); for (const id of [...a.slice(0, 3), b[0]]) ok(grab(id, 0), 'a thing goes straight into a box');
   ok(!grab(b[1], 0), 'a box holds four'); ok(g.tie(0) === false && g.boxes[0].things.length === 4, 'a wrong box stays together the first time');
-  g.drain(); ok(g.tie(0) === false && g.desk.length === 1 && g.desk[0] === b[0], 'the second time the odd one goes back to the desk');
+  const told = g.drain().find((e) => e.type === 'tangled'); ok(told.clash && told.clash.says.length > 1, 'and says what does not agree');
+  ok(g.tie(0) === false && g.desk.length === 1 && g.desk[0] === b[0], 'the second time the odd one goes back to the desk');
   ok(g.drain().find((e) => e.type === 'tangled').odd[0] === b[0], 'and is named'); const before = g.coins; grab(a[3], 0); ok(g.tie(0) === true && g.solved[0] && !g.solved[0].first && g.coins > before, 'the right four bring the owner');
-  const pas = own(PASSENGER_ID); grab(pas[0]); ok(g.longSeen && g.move(pas[0], 'long'), 'lantern things have a box of their own'); ok(!g.move(b[0], 'long'), 'which takes nothing else');
+  const pas = own(PASSENGER_ID); grab(pas[0]); ok(g.longSeen && g.move(pas[0], 'long'), 'lantern things have a box of their own'); ok(!g.move(b[0], 'long'), 'which takes nothing else'); ok(!g.move(pas[0], 1), 'and they go nowhere else');
   ok(g.move(b[0], 'pile', 400, 500) && !g.item(b[0]).gone, 'a thing can go back on the pile');
-  g.up.desk = 0; const more = own(2).concat(own(3), own(4)); let taken = 0; for (const id of more) if (grab(id)) taken++; ok(g.desk.length === 8 && taken === 8, 'a full desk refuses more');
-  const h = copy(g); ok(h.left === g.left && h.desk.length === 8 && h.long.length === 1 && h.peopleDone === 1, 'a save keeps desk, boxes and people');
+  let taken = 0; for (let o = 2; o < 30; o++) for (const id of own(o)) if (grab(id)) taken++; ok(taken === 112 && g.desk.length === 112, 'the desk never fills');
+  const h = copy(g); ok(h.left === g.left && h.desk.length === 112 && h.long.length === 1 && h.peopleDone === 1, 'a save keeps desk, boxes and people');
 }
 
 section('tools');
 {
   const g = new Game(11); g.coins = 1e7; for (const u of UPGRADES) { ok(g.buy(u.id), `${u.name} can be bought`); } ok(g.boxes.length === 4, 'another box appears');
-  const it = g.heap.items.find((t) => t.tagged >= 0 && g.heap.exposed(t) && g.thing(t.id).owner !== PASSENGER_ID); g.take(it.id, it.x, it.y); ok(g.sniff(it.id), 'the dog takes a scent'); ok(!g.sniff(it.id), 'one trip at a time');
-  g.tubeKind = -1; for (let i = 0; i < 30; i++) g.tick(0.1); const back = g.desk[g.desk.length - 1]; const s = shown(g.thing(it.id)); const r = shown(g.thing(back)); ok(back !== it.id && Object.keys(s).some((k) => s[k] === r[k]), 'he brings something with a matching mark');
+  g.tubeKind = -1; const nose = (id) => { const it = g.item(id); g.take(id, it.x, it.y); let brought = 0; for (let k = 0; k < 3; k++) { g.dog.rest = 0; const n = g.desk.length; if (!g.sniff(id)) break; ok(!g.sniff(id), 'one trip at a time'); g.tick(3); const back = g.desk[g.desk.length - 1]; if (g.desk.length === n + 1 && g.thing(back).owner === g.thing(id).owner) brought++; } return brought; };
+  for (const o of [0, 37, 64, 119]) { const id = g.heap.items.find((t) => t.tagged >= 0 && g.thing(t.id).owner === o).id; g.up.lamp = 4; ok(nose(id) === 3, `${OWNERS[o].name}: the dog brings all three others, whatever their marks`); g.dog.rest = 0; g.drain(); ok(!g.sniff(id) && !g.dog.rest && g.drain()[0].type === 'dogNothing', 'then says there are no more, and needs no rest'); }
+  { const p = new Game(12); p.up.desk = 5; p.up.reach = 6; const s = p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)); p.startSweep(s.id); for (let x = 60; x < 800; x += 9) p.sweep(x, 540); ok(p.desk.length === 0 || p.hand.tags === p.desk.length, 'pockets count'); p.endSweep(); p.up.hands = 8; p.startSweep(p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)).id); for (let y = 320; y < 660; y += 40) for (let x = 60; x < 800; x += 9) p.sweep(x, y); ok(p.hand.tags > 0 && p.hand.tags <= 8, `a sweep brings tagged things along (${p.hand.tags})`); }
   g.point(4); const left = g.left; for (let i = 0; i < 60; i++) g.tick(0.5); ok(g.shelves[4] > 3 && g.left < left && g.shelves.every((v, k) => k === 4 || !v), 'the tube takes only the kind it points at');
   g.drain(); for (const u of UPGRADES) { g.coins = 1e12; while (g.buy(u.id)) g.coins = 1e12; ok(g.up[u.id] === u.max && !g.buy(u.id), `${u.name} stops at its last level`); }
 }
 
 section('saves');
+{ // a night saved by the first version: lantern things could sit in a box, and the desk had an end
+  const g = new Game(17); const of = (o) => g.heap.items.filter((t) => t.tagged >= 0 && g.thing(t.id).owner === o).map((t) => t.id); const p = of(PASSENGER_ID)[0]; const q = of(3)[0]; g.fetch(p, 'hand'); g.fetch(q, 'hand'); const d = JSON.parse(JSON.stringify(g.toJSON())); d.desk = []; d.boxes[0].things = [p, q]; d.up.desk = 3;
+  const h = Game.fromJSON(d); ok(h.desk.length === 1 && h.desk[0] === p && h.boxes[0].things[0] === q && h.up.desk === 3 && h.left === TOTAL, 'an older save loads, with nothing lost');
+}
 {
   const g = new Game(13); const s = g.heap.items.find((it) => it.kind >= 0 && g.heap.exposed(it)); g.startSweep(s.id); const h = copy(g); ok(h.left === TOTAL && !h.item(s.id).gone, 'an armful in the air is not lost');
   g.endSweep(); ok(copy(g).left === g.left, 'the count survives a save'); ok(JSON.stringify(g.toJSON()).length < 90000, 'a save stays small');
@@ -84,10 +95,11 @@ section('saves');
 section('whole games');
 {
   const t = Date.now(); const a = play({ seed: 1 }); console.log(`careful player: ${a.minutes.toFixed(0)} min, ${a.people} people, ${a.first} right the first time, ${a.tangled} tangles`);
-  ok(a.ended && a.left === 0 && a.people === 120, 'the careful player empties the floor and meets the Passenger'); ok(a.minutes > 75 && a.minutes < 170, 'in 75 to 170 minutes'); ok(a.first >= 90, 'reasoning gets most boxes right the first time');
+  ok(a.ended && a.left === 0 && a.people === 120, 'the careful player empties the floor and meets the Passenger'); ok(a.minutes > 55 && a.minutes < 120, 'in 55 to 120 minutes'); ok(a.first === 120 && !a.tangled, 'no box that agrees is ever refused');
   ok(a.bought[0][1] < 90 && a.bought.filter(([, s]) => s < 600).length >= 8, 'the first tool comes within 90 seconds, eight within ten minutes');
   const gaps = a.bought.map(([, s], i) => s - (i ? a.bought[i - 1][1] : 0)); ok(Math.max(...gaps) < 780, `never 13 minutes without a new tool (longest ${(Math.max(...gaps) / 60).toFixed(1)} min)`);
   ok(copy(a.game).left === 0 && copy(a.game).ended, 'a finished night stays finished');
+  const w = play({ seed: 2, dog: false }); console.log(`careful player without the dog: ${w.minutes.toFixed(0)} min, ${w.people} people, ${w.tangled} tangles`); ok(w.ended && !w.tangled && w.minutes < 130, 'the night can be finished without the dog');
   const c = play({ seed: 1, smart: false, max: 140 * 60 }); console.log(`careless player in 140 min: ${c.people} people, ${c.tangled} tangles`); ok(c.people < 40, 'guessing gets nowhere near as far');
   console.log(`(played in ${((Date.now() - t) / 1000).toFixed(1)} s)`);
 }

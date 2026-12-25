@@ -6,6 +6,7 @@ const STEP = 9; // a fast sweep is checked every this many stage units, so nothi
 export class Input {
   // app: { game, ui, scene, scale, sound(name, gain), sync() }
   constructor(app) {
+    $('desk').addEventListener('scroll', () => app.ui.hideCard(), { passive: true });
     this.app = app; this.at = [0, 0]; this.sweeping = false; this.drag = null; this.hover = null; const s = $('stage');
     s.addEventListener('pointerdown', (e) => this.down(e)); window.addEventListener('pointermove', (e) => this.move(e)); window.addEventListener('pointerup', (e) => this.up(e)); window.addEventListener('pointercancel', () => this.cancel()); s.addEventListener('contextmenu', (e) => e.preventDefault());
     s.addEventListener('dblclick', (e) => { const t = e.target.closest('[data-thing]'); if (t) this.send(Number(t.dataset.thing), 'desk'); });
@@ -29,7 +30,7 @@ export class Input {
     const t = e.target.closest && e.target.closest('[data-thing]'); if (t) { this.drag = { id: Number(t.dataset.thing), from: [x, y], el: t, live: false }; return; }
     this.tookPile = this.onPile(e, x, y); if (!this.tookPile) return; if (ui.claimOpen) ui.closeClaim(); const it = this.aim(x, y); if (!it) { this.app.select(null); return; }
     if (it.tagged >= 0) { this.drag = { id: it.id, from: [x, y], pile: true, live: false }; return; }
-    this.app.select(null); if (game.startSweep(it.id)) { this.sweeping = true; $('heap').classList.add('sweeping'); ui.hideCard(); ui.hot(it.kind); scene.hold = game.hand; game.sweep(x, y); this.app.sync(); }
+    this.app.select(null); if (game.startSweep(it.id, x, y)) { this.sweeping = true; $('heap').classList.add('sweeping'); ui.hideCard(); ui.hot(it.kind); scene.hold = game.hand; game.sweep(x, y); this.app.sync(); }
   }
 
   move(e) {
