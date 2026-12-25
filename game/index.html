@@ -19,13 +19,13 @@
     <div id="count" aria-label="Things left"><span class="flaps"></span><em>things left</em></div>
     <div class="chip" id="people" data-tip="People who have their things back. Each one raises all your pay by 3%."></div>
     <div class="chip coin" id="coins" data-tip="Your pay. Spend it in the Stores."></div>
-    <div id="clock" data-tip="The office closes for good at six. The clock only moves when the pile does."></div>
+    <div id="clock" data-tip="The office closes for good at six. The clock only moves when the pile does, so take your time."></div>
   </header>
   <button id="dog" data-act="dog" hidden aria-label="Parcel the dog"><canvas></canvas><span></span></button>
   <div id="hint"></div>
   <aside id="panel">
     <nav><button data-tab="desk">Desk</button><button data-tab="stores">Stores<b id="canbuy"></b></button><button data-tab="book">Book</button></nav>
-    <section id="tab-desk"><div id="boxes"></div><div id="long" hidden></div><h2 id="deskHead"></h2><div id="desk"></div></section>
+    <section id="tab-desk"><div id="boxes"></div><div id="long" hidden></div><div id="deskTop"><h2 id="deskHead"></h2><div id="deskMove" hidden><button data-act="deskUp" aria-label="Scroll the desk up">&#9650;</button><button data-act="deskDown" aria-label="Scroll the desk down">&#9660;</button></div></div><div id="sort" hidden></div><div id="desk"></div></section>
     <section id="tab-stores"></section>
     <section id="tab-book"></section>
   </aside>

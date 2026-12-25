@@ -19,7 +19,7 @@ app.sniff = (id) => { const g = app.game; if (!g.up.dog || g.dog.trip > 0) retur
 function use(game) { app.game = game; input.hover = null; ui.hideCard(); ui.game = game; ui.sel = null; ui.shownLeft = -1; ui.face = null; ui.pose = null; scene.setGame(game); ui.all(); }
 
 // ---------------------------------------------------------------- events from the rules
-const REFUSED = { long: 'That box is kept for somebody else. Only things with a lantern go in.', boxFull: 'That box already has four things in it.' };
+const REFUSED = { long: 'That box is kept for somebody else. Only things with a lantern go in.', boxFull: 'That box already has four things in it.', lantern: 'A lantern thing. It goes in the long box with the others.' };
 const on = {
   grab(e) { for (const id of e.ids) { const it = app.game.item(id); scene.mark(it); } audio.pick(e.n); if (e.full) audio.play('ready', 0.7); },
   fall(e) { scene.tumble(e.falls); },
@@ -33,25 +33,24 @@ const on = {
   },
   tube(e) { audio.play('tube', 0.5); e.ids.forEach((id, i) => { const it = app.game.item(id); scene.mark(it, ...e.from[i]); scene.fly(it, { from: e.from[i], to: [shelfAt(it.kind)[0], 82], wait: i * 0.02, dur: 0.4, arc: 20, spin: 3, grow: 0.4, done: () => scene.shelveShown(it.kind, 1) }); }); },
   shelfUp(e, S) { audio.play('shelfUp', 0.6); ui.toast(`${KINDS[e.kind].name} now pay ${e.level * 20}% more`); S.shelves = true; },
-  took(e, S) { const it = app.game.item(e.id); scene.mark(it); audio.play('paper'); if (!input.skipFly && ui.tab !== 'desk') ui.showTab('desk'); S.desk = true; if (!input.skipFly) S.flyTo = { it, from: [it.x, it.y] }; ui.fresh = e.id; },
-  moved(e, S) { audio.play('place', 0.8); ui.fresh = e.id; S.desk = true; for (const b of app.game.boxes) if (b.wrong) b.wrong = null; },
+  took(e, S) { const it = app.game.item(e.id); scene.mark(it); audio.play('paper'); S.desk = true; ui.fresh = e.id; if (e.how === 'hand' && !input.skipFly && ui.tab !== 'desk') ui.showTab('desk'); if (e.how !== 'hand' || !input.skipFly) (S.flyTo = S.flyTo || []).push({ it, from: e.how === 'dog' ? [60, 540] : [it.x, it.y] }); const i = e.how === 'sweep' ? null : app.game.thing(e.id).owner === PASSENGER_ID ? -1 : it.decade; if (i !== null) ui.shut.delete(i); },
+  moved(e, S) { audio.play('place', 0.8); ui.fresh = e.id; S.desk = true; },
   putBack(e, S) { audio.play('back', 0.8); scene.mark(app.game.item(e.id)); S.desk = true; },
-  deskFull() { audio.play('no'); ui.toast('The desk is full. Box something up, drag it straight to a box, or put it back.', true); },
   refused(e) { audio.play('no'); ui.toast(REFUSED[e.why], true); },
   boxReady() { audio.play('ready', 0.8); },
   tangled(e, S) {
-    audio.play('tangled'); S.desk = true; S.shake = e.box; const b = app.game.boxes[e.box]; b.wrong = e.most === 1 ? b.things.slice() : e.odd.filter((id) => b.things.includes(id)); const many = e.wrong > 1;
-    ui.toast(e.most === 1 ? 'The string will not hold. These four all belong to different people.' : !e.odd.length ? `The string will not hold. ${many ? `${e.wrong} things in here belong` : 'One thing in here belongs'} to somebody else.` : b.wrong.length ? `${many ? 'The ones marked red do' : 'The one marked red does'} not belong.` : `${many ? 'The odd ones are' : 'The odd one is'} back on the desk.`, true);
+    audio.play('tangled'); S.desk = true; S.shake = e.box; const many = e.odd.length > 1;
+    ui.toast(`${e.clash ? ui.clashText(e.clash) : 'These are not one person\'s.'}${e.odd.length ? ` The odd one${many ? 's are' : ' is'} back on the desk.` : ''}`, true);
   },
   claimed(e, S) { audio.play('claim'); ui.claim(e); S.desk = true; S.shelves = true; S.save = true; if (ui.tab === 'book') ui.book(); },
   decade(e) { audio.play('decade', 0.9); scene.passTrain(); setTimeout(() => ui.banner(`The ${DECADES[e.decade].name} have gone home`, `All ten people came. +${fmt(e.gift)} coins`), manual ? 0 : 400); },
   longBox(e, S) { S.desk = true; ui.toast('A lantern, and no date. This one gets a box of its own.'); },
   lastBox(e, S) { S.desk = true; ui.showTab('desk'); audio.play('shelfUp'); ui.toast('The floor is clear. There is somebody at the window.'); },
   end() { audio.play('end'); ui.ending(0); saver.save(app.game); },
-  bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Drag something from your desk to his nose.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Move over the pile. Buried tags glow.'); },
+  bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Move over the pile. Buried tags glow.'); },
   pointed() { audio.play('tick'); ui.pipe(); }, tubeDry() { ui.pipe(); },
-  dogOff() { audio.play('dogOff'); ui.dog(); }, dogReady() { ui.dog(); audio.play('dog', 0.35); }, dogNothing() { audio.play('no'); ui.toast('He sniffs, and looks at you. Nothing else down there smells like it.'); },
-  dogBack(e, S) { audio.play('dog', 0.8); const it = app.game.item(e.id); ui.dog(); if (e.desk) { S.desk = true; S.flyTo = { it, from: [60, 540] }; ui.fresh = e.id; } else ui.toast('Parcel put it on the floor. Your desk is full.'); scene.all = true; scene.wake(); },
+  dogOff() { audio.play('dogOff'); ui.dog(); }, dogReady() { ui.dog(); audio.play('dog', 0.35); }, dogNothing() { audio.play('no'); ui.toast('Parcel looks at you. The rest of theirs is already up here.'); },
+  dogBack(e, S) { audio.play('dog', 0.8); ui.dog(); S.show = e.id; scene.all = true; scene.wake(); },
 };
 
 app.sync = () => {
@@ -59,7 +58,8 @@ app.sync = () => {
   if (S.desk) ui.deskTab(); if (S.shelves) ui.shelves(); ui.top(); if (ui.tab === 'stores') ui.stores(); ui.hint();
   if (input.hover && input.hover.gone) { input.hover = null; ui.hideCard(); }
   if (S.shake !== undefined) { const b = $('boxes').children[S.shake]; if (b) b.classList.add('shake'); }
-  if (S.flyTo && ui.tab === 'desk') { const t = document.querySelector(`[data-thing="${S.flyTo.it.id}"]`); if (t) { t.style.visibility = 'hidden'; scene.fly(S.flyTo.it, { from: S.flyTo.from, to: centre(t), dur: 0.3, arc: 50, grow: 1, done: () => { t.style.visibility = ''; } }); } }
+  if (S.show !== undefined) ui.reveal(S.show);
+  if (S.flyTo && ui.tab === 'desk') for (const { it, from } of S.flyTo) { const t = document.querySelector(`[data-thing="${it.id}"]`); if (t) { t.style.visibility = 'hidden'; const to = centre(t); scene.fly(it, { from, to: [to[0], Math.min(705, to[1])], dur: 0.3, arc: 50, grow: 1, done: () => { t.style.visibility = ''; } }); } }
   if (S.save && saver.getGame) saver.save(); scene.wake();
 };
 
@@ -74,6 +74,7 @@ const acts = {
   paste() { try { const r = Saver.importCode($('code').value); use(r.game); saver.save(app.game); ui.closeModal(); ui.toast('Welcome back.'); } catch (e) { ui.toast(e.message, true); } },
   buy(b) { app.game.buy(b.dataset.id); app.sync(); }, tie(b) { app.game.tie(Number(b.dataset.i)); app.sync(); }, closeClaim() { ui.closeClaim(); }, finish() { app.game.finish(); app.sync(); }, endNext(b) { ui.ending(Number(b.dataset.i)); },
   dog() { if (input.tookPile) return; if (ui.sel !== null) app.sniff(ui.sel); else ui.toast('Drag something from your desk to his nose.'); }, year(b) { ui.year = Number(b.dataset.i); ui.face = null; ui.book(); }, face(b) { ui.face = Number(b.dataset.i); ui.book(); },
+  pileBy(b) { ui.pileBy = b.dataset.k; ui.piles(); $('desk').scrollTop = 0; }, fold(b) { const i = Number(b.dataset.i); if (!ui.shut.delete(i)) ui.shut.add(i); ui.piles(); }, deskUp() { $('desk').scrollTop -= 120; }, deskDown() { $('desk').scrollTop += 120; },
 };
 $('stage').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (b) { if (!['buy', 'tie', 'finish'].includes(b.dataset.act)) audio.play('tick'); acts[b.dataset.act](b); return; }
