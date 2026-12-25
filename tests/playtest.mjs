@@ -1,9 +1,10 @@
 // The playtest: the rules, the fairness of every puzzle, and whole games played by the bots.
 // Usage: node tests/playtest.mjs
-import { TOTAL, BOX, DECADES, OWNERS, PASSENGER, PASSENGER_ID, KINDS, UPGRADES, SIGN_NAMES } from '../game/js/data.js';
+import { TOTAL, BOX, DECADES, OWNERS, PASSENGER, PASSENGER_ID, KINDS, UPGRADES, SIGN_NAMES, RULES } from '../game/js/data.js';
 import { THINGS, relation, shown } from '../game/js/marks.js';
 import { THINGS as DRAWINGS, COLORS, tagSpot } from '../game/js/things.js';
 import { Game } from '../game/js/logic.js';
+import { Bot } from '../game/js/bot.js';
 import { play } from '../tools/balance.mjs';
 
 let n = 0; let failed = 0;
@@ -89,8 +90,17 @@ section('tools');
   const g = new Game(11); g.coins = 1e7; for (const u of UPGRADES) { ok(g.buy(u.id), `${u.name} can be bought`); } ok(g.boxes.length === 4, 'another box appears');
   g.tubeKind = -1; const nose = (id) => { g.fetch(id, 'hand'); let brought = 0; for (let k = 0; k < 3; k++) { g.dog.rest = 0; const n = g.desk.length; if (!g.sniff(id)) break; ok(!g.sniff(id), 'one trip at a time'); g.tick(3); const back = g.desk[g.desk.length - 1]; if (g.desk.length === n + 1 && g.thing(back).owner === g.thing(id).owner) brought++; } return brought; };
   for (const o of [0, 37, 64, 119]) { const id = g.heap.items.find((t) => t.tagged >= 0 && g.thing(t.id).owner === o).id; g.up.lamp = 4; ok(nose(id) === 3, `${OWNERS[o].name}: the dog brings all three others, whatever their marks`); g.dog.rest = 0; g.drain(); ok(!g.sniff(id) && !g.dog.rest && g.drain()[0].type === 'dogNothing', 'then says there are no more, and needs no rest'); }
-  { const p = new Game(12); p.up.desk = 5; p.up.reach = 6; const s = p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)); p.startSweep(s.id); for (let x = 60; x < 800; x += 9) p.sweep(x, 540); ok(p.desk.length === 0 || p.hand.tags === p.desk.length, 'pockets count'); p.endSweep(); p.up.hands = 8; p.startSweep(p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)).id); for (let y = 320; y < 660; y += 40) for (let x = 60; x < 800; x += 9) p.sweep(x, y); ok(p.hand.tags > 0 && p.hand.tags <= 8, `a sweep brings tagged things along (${p.hand.tags})`); }
-  g.point(4); const left = g.left; for (let i = 0; i < 60; i++) g.tick(0.5); ok(g.shelves[4] > 3 && g.left < left && g.shelves.every((v, k) => k === 4 || !v), 'the tube takes only the kind it points at');
+  { const p = new Game(12); p.up.desk = 5; p.up.reach = 6; const s = p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)); p.startSweep(s.id); for (let x = 60; x < 800; x += 9) p.sweep(x, 540); ok(p.desk.length === 0 || p.hand.tags === p.desk.length + p.long.length, 'pockets count'); p.endSweep(); p.up.hands = 8; p.startSweep(p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)).id); for (let y = 320; y < 660; y += 40) for (let x = 60; x < 800; x += 9) p.sweep(x, y); ok(p.hand.tags > 0 && p.hand.tags <= 8, `a sweep brings tagged things along (${p.hand.tags})`); }
+  { // the last level keeps its promise on a pile in the middle of the night, and only brings years being worked on
+    const p = new Game(3); const b = new Bot(); while (p.left > 3000) b.step(p); p.endSweep(); p.up.desk = 5; p.up.reach = 5; const s = p.heap.items.find((t) => t.kind >= 0 && !t.gone && p.heap.exposed(t)); const had = new Set(p.desk); p.startSweep(s.id); for (let i = 0; i <= 90; i++) p.sweep(120 + i * 7, i % 30 < 15 ? 480 + (i % 15) * 8 : 600 - (i % 15) * 8);
+    ok(p.hand.tags === p.val('desk'), `a long sweep brings as many as Deep pockets promises (${p.hand.tags} of ${p.val('desk')})`); ok(p.desk.every((id) => had.has(id) || p.item(id).decade <= p.front + 1), 'none from years far below');
+  }
+  g.point(4); const left = g.left; for (let i = 0; i < 60; i++) g.tick(0.5); ok(g.shelves[4] > 3 && g.left < left && g.shelves.every((v, k) => k === 4 || !v), 'the tube takes the kind it points at');
+  { // when its kind has run dry the tube moves on by itself, and it catches up on time away
+    const p = new Game(5); p.up.tube = 6; p.point(8); for (let i = 0; i < 600; i++) p.tick(0.5); const ev = p.drain(); ok(ev.some((e) => e.type === 'pointed' && e.auto) && p.shelves.filter((n) => n).length > 1 && !p.tubeDry, `the tube never stops while plain things lie on top (${p.stats.tube} shelved in 5 minutes)`);
+    const was = p.left; const time = p.time; const got = p.away(120); ok(got.n > 12 * p.val('tube') && got.n <= 24 * p.val('tube') && was - p.left === got.n && got.pay > 0 && p.time === time, 'two minutes away are two minutes of the tube'); const long = p.away(1e6); ok(long.n <= RULES.awayMax / RULES.tubeEvery * p.val('tube'), 'but not more than ten'); ok(new Game(5).away(500).n === 0, 'and nothing without the tube');
+  }
+  { const p = new Game(6); const ids = p.heap.items.filter((t) => t.tagged >= 0 && p.thing(t.id).owner < 3).map((t) => t.id); for (const id of ids) p.fetch(id, 'hand'); ok(p.quickBox(undefined) === 0, 'a double click starts an empty box'); p.move(ids[0], 1); ok(p.quickBox(1) === 1, 'or fills the box used last'); for (const id of ids.slice(1, 4)) p.move(id, 1); ok(p.quickBox(1) === 0, 'until it is full'); for (const [i, id] of [[0, ids[4]], [2, ids[5]]]) p.move(id, i); ok(p.quickBox(1) === -1, 'and says when no box is free'); }
   g.drain(); for (const u of UPGRADES) { g.coins = 1e12; while (g.buy(u.id)) g.coins = 1e12; ok(g.up[u.id] === u.max && !g.buy(u.id), `${u.name} stops at its last level`); }
 }
 

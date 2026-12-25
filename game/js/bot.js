@@ -108,7 +108,6 @@ export class Bot {
     else if (a.act === 'buy') g.buy(a.id); else if (a.act === 'sniff') { const went = g.sniff(a.id); this.scent(g, a.id, went ? g.dog.id : undefined); } else if (a.act === 'take') g.take(a.id, a.x, a.y, a.to); else if (a.act === 'finish') g.finish();
     else if (a.act === 'sweep') { if (g.startSweep(a.id)) { for (let i = 1; i < a.path.length; i++) { const [x0, y0] = a.path[i - 1]; const [x1, y1] = a.path[i]; for (let s = 0.5; s <= 1; s += 0.5) g.sweep(x0 + (x1 - x0) * s, y0 + (y1 - y0) * s); } g.endSweep(); } }
     // Point the tube at whatever shows most of.
-    if (g.up.tube && g.tubeDry) { const n = KINDS.map((_, k) => g.heap.items.filter((it) => it.kind === k && g.heap.exposed(it)).length); g.point(n.indexOf(Math.max(...n))); g.tubeDry = false; }
     return a.time / this.speed;
   }
 

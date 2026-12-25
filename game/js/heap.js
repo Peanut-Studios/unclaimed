@@ -119,10 +119,10 @@ export class Heap {
     return false;
   }
 
-  // Everything within r of a point that a hand can get at and that passes the test, nearest first.
-  reach(x, y, r, test) {
+  // Everything within r of a point that a hand can get at and that passes the test, nearest first. deep: what is buried there too, after the rest.
+  reach(x, y, r, test, deep = false) {
     const out = [];
-    for (const id of this.near(x - r, y - r, x + r, y + r)) { const it = this.items[id]; const d = Math.hypot(it.x - x, it.y - y); if (d <= r && test(it) && this.exposed(it)) out.push([d, it]); }
+    for (const id of this.near(x - r, y - r, x + r, y + r)) { const it = this.items[id]; const d = Math.hypot(it.x - x, it.y - y); if (d > r || !test(it)) continue; if (this.exposed(it)) out.push([d, it]); else if (deep) out.push([d + 1000, it]); }
     return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
   }
 
