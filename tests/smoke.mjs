@@ -38,7 +38,7 @@ ok((await state()).left < 5000 && (await state()).coins > 0, 'a sweep with the m
 }
 
 // ------------------------------------------------ the whole night, by clicks, without waiting for things to fly
-await page.evaluate(() => { __pw.still(true); window.done = { sweep: 0, take: 0, move: 0, tie: 0, buy: 0, sniff: 0, point: 0, byRule: 0 }; });
+await page.evaluate(() => { __pw.still(true); window.done = { sweep: 0, take: 0, move: 0, tie: 0, buy: 0, sniff: 0, point: 0, note: 0, byRule: 0 }; });
 // Moves are real pointer and click events on whatever lies at that spot of the page; sent from inside the page, so a night takes seconds.
 const play = (until, max) => page.evaluate(([goal, ms]) => {
   const g = __pw.game; const t0 = performance.now(); const box = document.getElementById('stage').getBoundingClientRect(); let missed = null;
@@ -51,6 +51,7 @@ const play = (until, max) => page.evaluate(([goal, ms]) => {
     if (__pw.app.ui.claimOpen) { press(q('[data-act=closeClaim]')); if (goal === 'claim') return { done: true }; } if (g.left <= goal || g.longReady) return { done: true };
     const a = bot.next(g); if (done[a.act] !== undefined) done[a.act]++; const before = JSON.stringify([g.left, g.coins, g.desk, g.boxes]); tab(a.act === 'buy' ? 'stores' : 'desk');
     if (a.act === 'sweep') { at('pointermove', ...a.path[0]); at('pointerdown', ...a.path[0]); if (!g.hand) { at('pointerup', ...a.path[0]); bot.do(g, a); __pw.sync(); done.byRule++; } else { for (const p of a.path) at('pointermove', ...p); at('pointerup', ...a.path[a.path.length - 1]); } }
+    else if (a.act === 'note') { press(q(`#notes [data-i="${a.i}"]`)); if (g.errands.on !== a.i) missed = 'a click on a note does not take it'; }
     else if (a.act === 'buy') press(q(`[data-act=buy][data-id=${a.id}]`));
     else if (a.act === 'tie') { press(q(`[data-act=tie][data-i="${a.box}"]`)); if (goal === 'claim' && __pw.app.ui.claimOpen) return { done: true }; }
     else if (a.act === 'sniff') { press(held(a.id)); press(q('#dog')); bot.scent(g, a.id, g.dog.trip > 0 ? g.dog.id : undefined); }
@@ -62,7 +63,7 @@ const play = (until, max) => page.evaluate(([goal, ms]) => {
       else { const to = place(a.to); at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); at('pointermove', ...to); at('pointerup', ...to); }
     }
     if (g.up.tube && done.point < 12 && done.sweep % 9 === 8) { const n = g.shelves.map((_, k) => g.heap.items.filter((it) => it.kind === k && g.heap.exposed(it)).length); press(q(`[data-shelf="${n.indexOf(Math.max(...n))}"]`)); done.point++; }
-    if (!['wait', 'sniff'].includes(a.act) && before === JSON.stringify([g.left, g.coins, g.desk, g.boxes]) ) { window.idle = (window.idle || 0) + 1; if (window.idle > 60) missed = `nothing happened: ${JSON.stringify(a).slice(0, 160)}`; } else window.idle = 0;
+    if (!['wait', 'sniff', 'note'].includes(a.act) && before === JSON.stringify([g.left, g.coins, g.desk, g.boxes]) ) { window.idle = (window.idle || 0) + 1; if (window.idle > 60) missed = `nothing happened: ${JSON.stringify(a).slice(0, 160)}`; } else window.idle = 0;
     __pw.advance(a.time);
   }
   return { done: false, missed, left: g.left };

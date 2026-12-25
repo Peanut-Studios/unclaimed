@@ -1,5 +1,6 @@
 // The playtest: the rules, the fairness of every puzzle, and whole games played by the bots.
 // Usage: node tests/playtest.mjs
+import { ASKS } from '../game/js/errands.js';
 import { TOTAL, BOX, DECADES, OWNERS, PASSENGER, PASSENGER_ID, KINDS, UPGRADES, SIGN_NAMES, RULES } from '../game/js/data.js';
 import { THINGS, relation, shown } from '../game/js/marks.js';
 import { THINGS as DRAWINGS, COLORS, tagSpot } from '../game/js/things.js';
@@ -92,7 +93,7 @@ section('tools');
   for (const o of [0, 37, 64, 119]) { const id = g.heap.items.find((t) => t.tagged >= 0 && g.thing(t.id).owner === o).id; g.up.lamp = 4; ok(nose(id) === 3, `${OWNERS[o].name}: the dog brings all three others, whatever their marks`); g.dog.rest = 0; g.drain(); ok(!g.sniff(id) && !g.dog.rest && g.drain()[0].type === 'dogNothing', 'then says there are no more, and needs no rest'); }
   { const p = new Game(12); p.up.desk = 5; p.up.reach = 6; const s = p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)); p.startSweep(s.id); for (let x = 60; x < 800; x += 9) p.sweep(x, 540); ok(p.desk.length === 0 || p.hand.tags === p.desk.length + p.long.length, 'pockets count'); p.endSweep(); p.up.hands = 8; p.startSweep(p.heap.items.find((t) => t.kind >= 0 && p.heap.exposed(t)).id); for (let y = 320; y < 660; y += 40) for (let x = 60; x < 800; x += 9) p.sweep(x, y); ok(p.hand.tags > 0 && p.hand.tags <= 8, `a sweep brings tagged things along (${p.hand.tags})`); }
   { // the last level keeps its promise on a pile in the middle of the night, and only brings years being worked on
-    const p = new Game(3); const b = new Bot(); while (p.left > 3000) b.step(p); p.endSweep(); p.up.desk = 5; p.up.reach = 5; const s = p.heap.items.find((t) => t.kind >= 0 && !t.gone && p.heap.exposed(t)); const had = new Set(p.desk); p.startSweep(s.id); for (let i = 0; i <= 90; i++) p.sweep(120 + i * 7, i % 30 < 15 ? 480 + (i % 15) * 8 : 600 - (i % 15) * 8);
+    const p = new Game(1); const b = new Bot(); while (p.left > 3000) b.step(p); p.endSweep(); ok(p.heap.items.filter((t) => t.tagged >= 0 && !t.gone && p.wanted(t)).length >= 20, 'plenty of them are left to bring'); p.up.desk = 5; p.up.reach = 5; const s = p.heap.items.find((t) => t.kind >= 0 && !t.gone && p.heap.exposed(t)); const had = new Set(p.desk); p.startSweep(s.id); for (let i = 0; i <= 90; i++) p.sweep(120 + i * 7, i % 30 < 15 ? 480 + (i % 15) * 8 : 600 - (i % 15) * 8);
     ok(p.hand.tags === p.val('desk'), `a long sweep brings as many as Deep pockets promises (${p.hand.tags} of ${p.val('desk')})`); ok(p.desk.every((id) => had.has(id) || p.item(id).decade <= p.front + 1), 'none from years far below');
   }
   g.point(4); const left = g.left; for (let i = 0; i < 60; i++) g.tick(0.5); ok(g.shelves[4] > 3 && g.left < left && g.shelves.every((v, k) => k === 4 || !v), 'the tube takes the kind it points at');
@@ -102,6 +103,19 @@ section('tools');
   }
   { const p = new Game(6); const ids = p.heap.items.filter((t) => t.tagged >= 0 && p.thing(t.id).owner < 3).map((t) => t.id); for (const id of ids) p.fetch(id, 'hand'); ok(p.quickBox(undefined) === 0, 'a double click starts an empty box'); p.move(ids[0], 1); ok(p.quickBox(1) === 1, 'or fills the box used last'); for (const id of ids.slice(1, 4)) p.move(id, 1); ok(p.quickBox(1) === 0, 'until it is full'); for (const [i, id] of [[0, ids[4]], [2, ids[5]]]) p.move(id, i); ok(p.quickBox(1) === -1, 'and says when no box is free'); }
   g.drain(); for (const u of UPGRADES) { g.coins = 1e12; while (g.buy(u.id)) g.coins = 1e12; ok(g.up[u.id] === u.max && !g.buy(u.id), `${u.name} stops at its last level`); }
+}
+
+section('notes from the town');
+{
+  ok(ASKS.length === KINDS.length && ASKS.every((l) => l.length > 1 && l.every(([who, why]) => who.length <= 24 && why.length <= 40)), 'every kind has somebody who asks for it, in words that fit the note');
+  const g = new Game(23); const e = g.errands; const done = (n) => { for (let o = 0; o < n; o++) { const ids = g.heap.items.filter((t) => t.tagged >= 0 && g.thing(t.id).owner === o).map((t) => t.id); for (const id of ids) { g.fetch(id, 'hand'); g.move(id, 0); } g.tie(0); } };
+  done(1); ok(!e.notes.length, 'no notes before two people came'); g.solved = {}; const h = new Game(23); g.heap = h.heap; g.desk = []; g.boxes.forEach((b) => { b.things = []; }); done(2); const [a, b] = e.notes; ok(a && b && a.kind !== b.kind && a.gift !== b.gift, 'then two, for different things and different gifts');
+  const top = (k) => g.heap.items.filter((t) => t.kind === k && !t.gone); const arm = (k) => { const s = top(k).find((t) => g.heap.exposed(t)) || null; if (!s || !g.startSweep(s.id)) return 0; for (const t of top(k)) g.sweep(t.x, t.y); return g.endSweep(); };
+  arm(a.kind); ok(e.got === 0, 'nothing counts before a note is taken'); ok(e.accept(0) && !e.accept(1) && e.active === a, 'one note at a time'); g.shelve([top(a.kind)[0].id], 1, 'tube'); ok(e.got === 0, 'the tube does not do it for you');
+  a.gift = 'strong'; const back = copy(g); ok(back.errands.on === 0 && back.errands.active.need === a.need, 'a note survives a save'); let n = 0; while (e.active === a && n++ < 9) arm(a.kind); ok(n <= 3 && e.done === 1, 'about two full armfuls do it'); ok(g.cap === 8 && e.notes.length === 2, 'spare hands hold twice as much, and two new notes hang there');
+  for (let i = 0; i < 6; i++) arm(top(0).length ? i % 12 : 1); ok(g.cap === 4, 'for six armfuls'); e.notes = [{ kind: 3, ask: 0, need: 5000, gift: 'lights' }, { kind: 4, ask: 0, need: 5, gift: 'pay' }]; e.on = -1; e.accept(0); e.lights = 0; g.shelves[3] = g.shelfTotal[3]; e.shelved([], 0, 'tube'); ok(e.lights > 0, 'a note is done when nothing of its kind is left');
+  const buried = g.heap.items.filter((t) => t.tagged >= 0 && !t.gone && g.lit(t) && !g.heap.exposed(t)); ok(g.glows(0, 0).length === buried.length, 'the big lights show every buried tag of the years being worked on'); g.tick(26); ok(g.glows(0, 0).length === 0, 'and go off');
+  const old = JSON.parse(JSON.stringify(g.toJSON())); delete old.errands; ok(Game.fromJSON(old).errands.notes.length === 2, 'a save from before the notes gets them'); old.errands = { notes: [{ kind: 99 }], on: 7, lights: 'x' }; const back2 = Game.fromJSON(old); ok(back2.errands.notes.length === 2 && back2.errands.on === -1 && back2.errands.lights === 0, 'broken notes do no harm');
 }
 
 section('saves');

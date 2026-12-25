@@ -1,5 +1,6 @@
 // The page around the pile: top bar, desk and boxes, stores, the book, cards and notes. Reads the game, never changes it.
 import { BOX, KINDS, UPGRADES, OWNERS, DECADES, PASSENGER, PASSENGER_ID, SIGN_NAMES, RULES, TOTAL } from './data.js';
+import { ASKS, GIFTS } from './errands.js';
 import { THINGS, shown, lookOf, ownerOf } from './marks.js';
 import { COLORS } from './things.js';
 import { makeSprite, drawSign, drawPortrait, canvas } from './art.js';
@@ -25,7 +26,7 @@ export class UI {
   signIcon(sign) { const c = canvas(40, 40); drawSign(c.getContext('2d'), sign, 20, 20, 36); return c; }
   portrait(p, scale) { const c = canvas(200 * scale, 220 * scale); const g = c.getContext('2d'); g.scale(scale, scale); drawPortrait(g, p.face, p.color, p.sign); return c; }
 
-  all() { this.top(); this.shelves(); this.deskTab(); this.stores(true); this.showTab(this.tab); this.hint(); this.dog(); this.pipe(); }
+  all() { this.notes(); this.top(); this.shelves(); this.deskTab(); this.stores(true); this.showTab(this.tab); this.hint(); this.dog(); this.pipe(); }
 
   // ---------------------------------------------------------------- top bar
   top() {
@@ -138,8 +139,17 @@ export class UI {
 
   // One line at the bottom until the player has done each thing once.
   hint() {
-    const g = this.game; const lines = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', 'Point at things to read them. Drag what belongs to <b>one person</b> into a box.', 'Everybody left <b>four things</b> in the same ten years. Two tags can agree by chance. <b>Three never do.</b>'];
+    const g = this.game; const lines = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', '<b>Read the cards.</b> Things from one life belong together, and the marks prove it. Drag them into a box.', 'Everybody left <b>four things</b> in the same ten years. Two tags can agree by chance. <b>Three never do.</b>'];
     let t = lines[g.step] || ''; if (g.step >= 1 && !Object.values(g.up).some(Boolean) && UPGRADES.some((u) => g.canBuy(u.id)) && this.tab !== 'stores') t = 'You have been paid. Open the <b>Stores</b> for bigger hands.'; if (!t && !this.quick && g.peopleDone > 1 && g.peopleDone < 8) t = 'Quicker: <b>double-click</b> a thing on the desk to send it to the box you used last.'; this.text($('hint'), t);
+  }
+
+  // ---------------------------------------------------------------- notes from the town, pinned over the two posters
+  notes(fresh) {
+    const { errands: e } = this.game; $('notes').replaceChildren(...e.notes.map((n, i) => {
+      const [who, why] = ASKS[n.kind][n.ask]; const kind = KINDS[n.kind]; const on = e.on === i; const got = on ? e.got : 0; const b = el('button', on ? 'on' : e.on >= 0 ? 'other' : fresh ? 'new' : ''); b.dataset.act = 'note'; b.dataset.i = i; b.style.setProperty('--p', `${Math.round((got / n.need) * 100)}%`);
+      b.dataset.tip = `${on ? 'Sweep' : 'Click to take this note, then sweep'} ${n.need} ${kind.name.toLowerCase()} with your own hands. <b>${GIFTS[n.gift].name}:</b> ${GIFTS[n.gift].line}.`;
+      b.append(el('h3', '', esc(who)), this.icon({ key: kind.keys[0], color: null, sign: null, plain: 1 }, 50), el('b', '', on ? `${got} of ${n.need}` : `${n.need} ${kind.name.toLowerCase()}`)); b.append(on ? el('i') : el('span', '', esc(why))); b.append(el('em', '', GIFTS[n.gift].name)); return b;
+    }));
   }
 
   // ---------------------------------------------------------------- the dog
@@ -153,7 +163,7 @@ export class UI {
   closeModal() { $('modal').className = ''; }
   get modalOpen() { return $('modal').classList.contains('on'); }
   title(saved) { this.modal('title', `<h1>UN&shy;CLAIMED</h1><p>${TOTAL.toLocaleString('en-US')} lost things on the floor.<br>${OWNERS.length} people who never came back for them.<br>One night to find out who they were.</p><div class="btns"><button data-act="begin">${saved ? 'Back to work' : 'Start the shift'}</button>${saved ? `<button class="quiet" data-act="fresh">New game</button>` : ''}</div>`); }
-  letter() { this.modal('', `<h2>For the new night clerk</h2><p>Welcome to Lost Property. Everything left on the trains since 1911 is on the floor behind you. The office closes for good at six, but do not hurry: tonight the clock only moves when the pile does.</p><p>Plain things go on the shelves. <b>Tagged things belonged to somebody.</b> People on this line mark what is theirs: a colour, a little sign, their initials, their station. A tag shows two or three of these, never all four.</p><p>Four things from the same ten years make a box. <b>If all four agree, they are one person\'s, every time.</b> Two may agree by chance. Tie it up, and tonight they will come.</p><p>There is a dog somewhere. His nose is never wrong.</p><div class="btns"><button data-act="closeModal">Put the lamp on</button></div>`); }
+  letter() { this.modal('', `<h2>For the new night clerk</h2><p>Welcome to Lost Property. Everything left on the trains since 1911 is on the floor behind you. The office closes for good at six, but do not hurry: tonight the clock only moves when the pile does.</p><p>Plain things go on the shelves. <b>Tagged things belonged to somebody.</b> People on this line mark what is theirs: a colour, a little sign, their initials, their station. A tag shows two or three of these, never all four.</p><p>Four things from the same ten years make a box. <b>If all four agree, they are one person\'s, every time.</b> Two may agree by chance. Tie it up, and tonight they will come.</p><p><b>Read what is written on the cards.</b> Things from one life talk about the same job and the same people, so the words often tell you where to look next. The marks are the proof.</p><p>There is a dog somewhere. His nose is never wrong.</p><div class="btns"><button data-act="closeModal">Put the lamp on</button></div>`); }
   stats() { const g = this.game; const s = g.stats; const t = Math.round(g.time / 60); return `<dl><dt>Time on shift</dt><dd>${t >= 60 ? `${Math.floor(t / 60)} h ${t % 60} min` : `${t} min`}</dd><dt>People who came back</dt><dd>${g.peopleDone} of ${OWNERS.length}</dd><dt>Boxes right the first time</dt><dd>${s.first}</dd><dt>Best armful</dt><dd>${s.bestArmful} things, ${fmt(s.bestPay)} coins</dd><dt>Swallowed by the tube</dt><dd>${fmt(s.tube)}</dd><dt>Dug up by Parcel</dt><dd>${s.dog}</dd></dl>`; }
   settings(audio) { this.modal('', `<h2>The office</h2>${this.stats()}<div class="btns"><button class="quiet" data-act="sound">Sound: ${audio.on ? 'on' : 'off'}</button><button class="quiet" data-act="music">Music: ${audio.music ? 'on' : 'off'}</button></div><p>Your shift saves itself. To carry it to another computer, copy this code, or paste one here.</p><textarea id="code" spellcheck="false" aria-label="Save code"></textarea><div class="btns"><button class="quiet" data-act="copy">Copy my code</button><button class="quiet" data-act="paste">Load a code</button><button class="quiet" data-act="fresh">New game</button><button data-act="closeModal">Back</button></div>`); }
   sure() { this.modal('', '<h2>Start again?</h2><p>All 5,000 things go back on the floor, and everybody forgets they came.</p><div class="btns"><button class="quiet" data-act="reset">Start again</button><button data-act="closeModal">Keep going</button></div>'); }

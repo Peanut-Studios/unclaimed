@@ -1,6 +1,7 @@
 // Starts everything and passes the game's events on to the page, the canvases and the sound.
 import { KINDS, DECADES, PASSENGER_ID } from './data.js';
 import { Game } from './logic.js';
+import { ASKS, GIFTS } from './errands.js';
 import { Scene, SHELF } from './scene.js';
 import { UI, $, fmt } from './ui.js';
 import { Input } from './input.js';
@@ -47,13 +48,17 @@ const on = {
   end(e, S) { S.desk = true; audio.play('end'); ui.ending(0); saver.save(app.game); },
   bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes first. It moves on by itself.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Your pointer is the lamp now. Move it over the pile: buried tags glow. Click one to pull it out.'); },
   pointed(e, S) { S.shelves = true; ui.pipe(); if (!e.auto) audio.play('tick'); else if (!told) { told = true; ui.toast(`No more ${KINDS[e.from].name.toLowerCase()} on top. The tube has moved on to ${KINDS[e.kind].name.toLowerCase()}.`); } }, tubeDry(e, S) { ui.pipe(); S.shelves = true; },
+  notes(e, S) { S.notes = 'new'; audio.play('paper', 0.5); if (!app.game.errands.done) ui.toast('Two notes on the wall. The town is short of a few things. Pick one.'); },
+  noteTaken(e, S) { audio.play('paper'); S.notes = true; ui.hideCard(); }, noteMore(e, S) { S.notes = S.notes || true; },
+  noteDone(e, S) { audio.play('shelfUp', 0.9); S.notes = S.notes || true; const [who] = ASKS[e.note.kind][e.note.ask]; ui.toast(`${who} got their ${KINDS[e.note.kind].name.toLowerCase()}. ${e.note.gift === 'pay' ? `+${fmt(e.coins)} coins` : `${GIFTS[e.note.gift].name}!`}`); },
+  lightsOut() { ui.toast('The big lights go off.'); },
   dogOff() { audio.play('dogOff'); ui.dog(); }, dogReady() { ui.dog(); audio.play('dog', 0.35); }, dogNothing() { audio.play('no'); ui.toast('Parcel looks at you. The rest of theirs is already up here.'); },
   dogBack(e, S) { audio.play('dog', 0.8); ui.dog(); S.show = e.id; scene.all = true; scene.wake(); },
 };
 
 app.sync = () => {
   const S = {}; for (const e of app.game.drain()) if (on[e.type]) on[e.type](e, S);
-  if (S.claim) ui.claim(S.claim);
+  if (S.claim) ui.claim(S.claim); if (S.notes) ui.notes(S.notes === 'new');
   if (S.desk) ui.deskTab(); if (S.shelves) ui.shelves(); ui.top(); if (ui.tab === 'stores') ui.stores(); ui.hint();
   if (input.hover && input.hover.gone) { input.hover = null; ui.hideCard(); }
   if (S.shake !== undefined) { const b = $('boxes').children[S.shake]; if (b) b.classList.add('shake'); }
@@ -73,6 +78,7 @@ const acts = {
   async copy() { $('code').value = Saver.exportCode(app.game); $('code').select(); try { await navigator.clipboard.writeText($('code').value); ui.toast('Copied.'); } catch { ui.toast('Press Ctrl and C to copy it.'); } },
   paste() { try { const r = Saver.importCode($('code').value); use(r.game); saver.save(app.game); ui.closeModal(); ui.toast('Welcome back.'); } catch (e) { ui.toast(e.message, true); } },
   buy(b) { app.game.buy(b.dataset.id); app.sync(); }, tie(b) { app.game.tie(Number(b.dataset.i)); app.sync(); }, closeClaim() { ui.closeClaim(); }, finish() { app.game.finish(); app.sync(); }, endNext(b) { ui.ending(Number(b.dataset.i)); if (app.game.endSeen && saver.getGame) saver.save(); },
+  note(b) { app.game.errands.accept(Number(b.dataset.i)); app.sync(); },
   dog() { if (input.tookPile) return; if (ui.sel !== null) app.sniff(ui.sel); else ui.toast('Drag something from your desk to his nose.'); }, year(b) { ui.year = Number(b.dataset.i); ui.face = null; ui.book(); }, face(b) { ui.face = Number(b.dataset.i); ui.book(); },
   tipOut(b) { for (const id of app.game.boxes[Number(b.dataset.i)].things.slice()) app.game.move(id, 'desk'); app.sync(); },
   pileBy(b) { ui.pileBy = b.dataset.k; ui.order = []; ui.piles(); $('desk').scrollTop = 0; }, fold(b) { const i = Number(b.dataset.i); if (!ui.shut.delete(i)) ui.shut.add(i); ui.piles(); }, deskUp() { $('desk').scrollTop -= 120; }, deskDown() { $('desk').scrollTop += 120; },
