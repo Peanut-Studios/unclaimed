@@ -1,6 +1,6 @@
 // Turns things.js drawings into cached sprites: colour, stitched sign, paper tag and a dark rim so that
 // things stay readable in a heap. Also draws the signs themselves and the owners' portraits.
-import { THINGS, COLORS, PLAIN, pen, mix } from './things.js';
+import { THINGS, COLORS, PLAIN, pen, mix, tagSpot } from './things.js';
 
 const INK = '#1e3038';
 const circle = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -10,13 +10,13 @@ const SIGNS = {
   anchor: (g) => { g.lineWidth = 3; g.stroke(new Path2D('M0 -5V8M-5 -1H5M-8 2C-7 9 7 9 8 2')); g.beginPath(); g.arc(0, -7, 2.4, 0, 7); g.lineWidth = 2; g.stroke(); },
   bee: (g) => { g.save(); g.globalAlpha *= 0.55; g.beginPath(); g.ellipse(-5, -5, 5, 3.4, 0.6, 0, 7); g.ellipse(5, -5, 5, 3.4, -0.6, 0, 7); g.fill(); g.restore(); g.fill(new Path2D('M-5 -2H5V1H-5ZM-6 2.500H6L5 5.500H-5ZM-3.500 7H3.500L0 10Z')); circle(g, 0, -5, 3); },
   star: (g) => g.fill(new Path2D('M0 -10L2.900 -3.500L9.800 -2.900L4.600 1.700L6.200 8.500L0 4.900L-6.200 8.500L-4.600 1.700L-9.800 -2.900L-2.900 -3.500Z')),
-  leaf: (g) => { g.fill(new Path2D('M-8 8C-12 -6 0 -10 9 -9C10 2 4 12 -8 8Z')); g.save(); g.strokeStyle = '#f4e8ca'; g.lineWidth = 1.4; g.stroke(new Path2D('M-9 9L5 -5')); g.restore(); },
+  leaf: (g) => { g.lineWidth = 2.4; g.stroke(new Path2D('M0 5V11')); g.fill(new Path2D('M0 -11C11 -4 10 7 0 8C-10 7 -11 -4 0 -11Z')); g.save(); g.strokeStyle = '#f4e8ca'; g.lineWidth = 1.5; g.stroke(new Path2D('M0 -6V7M0 1L-5 -3M0 1L5 -3M0 5L-5 2M0 5L5 2')); g.restore(); },
   wave: (g) => { g.lineWidth = 3; g.stroke(new Path2D('M-9 -4C-6 -9 -3 -9 0 -4S6 1 9 -4M-9 4C-6 -1 -3 -1 0 4S6 9 9 4')); },
   cat: (g) => { g.fill(new Path2D('M-8 -9L-3 -5H3L8 -9V2C8 10 -8 10 -8 2Z')); g.save(); g.fillStyle = '#f4e8ca'; circle(g, -3.4, 0, 1.5); circle(g, 3.4, 0, 1.5); g.restore(); },
   fish: (g) => { g.fill(new Path2D('M-10 0C-5 -8 3 -7 5 -1L10 -6V6L5 1C3 7 -5 8 -10 0Z')); g.save(); g.fillStyle = '#f4e8ca'; circle(g, -5, -1.4, 1.4); g.restore(); },
   moon: (g) => g.fill(new Path2D('M3 -9.500C-4 -5 -4 5 4 9.500C-6 11 -10 4 -10 0S-6 -11 3 -9.500Z')),
   bell: (g) => { g.fill(new Path2D('M-2 -9H2V-7C7 -6 6 1 9 5H-9C-6 1 -7 -6 -2 -7Z')); circle(g, 0, 7.4, 2.4); },
-  feather: (g) => { g.fill(new Path2D('M8 -10C10 0 4 8 -5 7L-9 10L-6 5C-8 -4 0 -9 8 -10Z')); g.save(); g.strokeStyle = '#f4e8ca'; g.lineWidth = 1.3; g.stroke(new Path2D('M-6 6L4 -5')); g.restore(); },
+  feather: (g) => { g.lineWidth = 1.8; g.stroke(new Path2D('M3 -7C-1 0 -5 6 -8 11')); g.fill(new Path2D('M9 -11C0 -10 -7 -5 -7 5L-3 3L-5 7C2 7 4 3 5 0L1 1L7 -3C9 -5 9 -8 9 -11Z')); g.save(); g.strokeStyle = '#f4e8ca'; g.lineWidth = 1.2; g.stroke(new Path2D('M6 -8C1 -3 -2 2 -4 6')); g.restore(); },
   crown: (g) => g.fill(new Path2D('M-9 7L-10 -6L-4 0L0 -8L4 0L10 -6L9 7Z')),
   snow: (g) => { g.lineWidth = 2.2; for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * Math.PI / 3); g.stroke(new Path2D('M0 -10V10M-3 -8L0 -5L3 -8M-3 8L0 5L3 8')); g.restore(); } },
   hare: (g) => { g.fill(new Path2D('M-5 0C-9 -10 -3 -13 -1 -2H1C3 -13 9 -10 5 0C9 9 -9 9 -5 0Z')); g.save(); g.fillStyle = '#f4e8ca'; circle(g, -2.4, 2, 1.1); circle(g, 2.4, 2, 1.1); g.restore(); },
@@ -47,8 +47,7 @@ export function paintThing(g, look) {
 }
 
 function paintTag(g, key) {
-  const [, hw, hh] = THINGS[key];
-  const x = Math.min(34, hw * 0.72); const y = -Math.min(34, hh * 0.72);
+  const [x, y] = tagSpot(key);
   g.save(); g.strokeStyle = '#f6ecd2'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 9, y + 6); g.quadraticCurveTo(x - 2, y - 8, x + 4, y - 2); g.stroke();
   g.translate(x + 3, y - 2); g.rotate(0.5); g.fillStyle = '#c79a3c'; g.fill(new Path2D('M0 0L7 -8H30V8H7Z')); g.fillStyle = '#fff3cf'; g.fill(new Path2D('M0 -1.500L7 -9.500H29V6H7Z'));
   g.fillStyle = '#c9402e'; circle(g, 8, -1.6, 2.3); g.strokeStyle = '#a3906a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(14, -4); g.lineTo(25, -4); g.moveTo(14, 1); g.lineTo(22, 1); g.stroke(); g.restore();

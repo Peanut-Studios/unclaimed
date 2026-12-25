@@ -38,23 +38,22 @@ const on = {
   putBack(e, S) { audio.play('back', 0.8); scene.mark(app.game.item(e.id)); S.desk = true; },
   refused(e) { audio.play('no'); ui.toast(REFUSED[e.why], true); },
   boxReady() { audio.play('ready', 0.8); },
-  tangled(e, S) {
-    audio.play('tangled'); S.desk = true; S.shake = e.box; const many = e.odd.length > 1;
-    ui.toast(`${e.clash ? ui.clashText(e.clash) : 'These are not one person\'s.'}${e.odd.length ? ` The odd one${many ? 's are' : ' is'} back on the desk.` : ''}`, true);
-  },
-  claimed(e, S) { audio.play('claim'); ui.claim(e); S.desk = true; S.shelves = true; S.save = true; if (ui.tab === 'book') ui.book(); },
-  decade(e) { audio.play('decade', 0.9); scene.passTrain(); setTimeout(() => ui.banner(`The ${DECADES[e.decade].name} have gone home`, `All ten people came. +${fmt(e.gift)} coins`), manual ? 0 : 400); },
-  longBox(e, S) { S.desk = true; ui.toast('A lantern, and no date. This one gets a box of its own.'); },
+  tangled(e, S) { audio.play('tangled'); S.desk = true; S.shake = e.box; ui.toast(ui.clashText(e.clash), true); },
+  claimed(e, S) { audio.play('claim'); S.claim = e; S.desk = true; S.shelves = true; S.save = true; if (ui.tab === 'book') ui.book(); },
+  // The bonus stands on the last person's card; the banner waits until that card is closed.
+  decade(e, S) { audio.play('decade', 0.9); scene.passTrain(); S.claim.all = e; ui.after = () => ui.banner(`The ${DECADES[e.decade].name} have gone home`, `All ten people came. +${fmt(e.gift)} coins`); },
+  longBox(e, S) { S.desk = true; ui.toast('A lantern, and no date. Things like this go in a box of their own.'); },
   lastBox(e, S) { S.desk = true; ui.showTab('desk'); audio.play('shelfUp'); ui.toast('The floor is clear. There is somebody at the window.'); },
-  end() { audio.play('end'); ui.ending(0); saver.save(app.game); },
-  bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Move over the pile. Buried tags glow.'); },
-  pointed() { audio.play('tick'); ui.pipe(); }, tubeDry() { ui.pipe(); },
+  end(e, S) { S.desk = true; audio.play('end'); ui.ending(0); saver.save(app.game); },
+  bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Buried tags glow now, the newest years first. Click a glow to pull it out.'); },
+  pointed(e, S) { audio.play('tick'); told = -1; S.shelves = true; ui.pipe(); }, tubeDry(e, S) { ui.pipe(); S.shelves = true; if (e.dry && told !== e.kind) { told = e.kind; ui.toast(`No more ${KINDS[e.kind].name.toLowerCase()} on top. Click another shelf for the tube.`); } },
   dogOff() { audio.play('dogOff'); ui.dog(); }, dogReady() { ui.dog(); audio.play('dog', 0.35); }, dogNothing() { audio.play('no'); ui.toast('Parcel looks at you. The rest of theirs is already up here.'); },
   dogBack(e, S) { audio.play('dog', 0.8); ui.dog(); S.show = e.id; scene.all = true; scene.wake(); },
 };
 
 app.sync = () => {
   const S = {}; for (const e of app.game.drain()) if (on[e.type]) on[e.type](e, S);
+  if (S.claim) ui.claim(S.claim);
   if (S.desk) ui.deskTab(); if (S.shelves) ui.shelves(); ui.top(); if (ui.tab === 'stores') ui.stores(); ui.hint();
   if (input.hover && input.hover.gone) { input.hover = null; ui.hideCard(); }
   if (S.shake !== undefined) { const b = $('boxes').children[S.shake]; if (b) b.classList.add('shake'); }
@@ -67,12 +66,13 @@ const input = new Input(app); app.input = input; scene.over = (g) => input.draw(
 
 // ---------------------------------------------------------------- buttons
 const acts = {
-  begin() { audio.start(); ui.closeModal(); if (!app.game.stats.armfuls && !app.game.peopleDone) ui.letter(); saver.start(() => app.game); playing = true; ui.hint(); },
+  begin() { audio.start(); ui.closeModal(); if (!app.game.stats.armfuls && !app.game.peopleDone) ui.letter(); saver.start(() => app.game); playing = true; ui.hint(); if (app.game.ended && !app.game.endSeen) ui.ending(0); },
+  again() { ui.ending(0); },
   fresh() { ui.sure(); }, async reset() { await saver.clear(); use(new Game()); ui.closeModal(); playing = true; saver.start(() => app.game); ui.showTab('desk'); ui.letter(); },
   closeModal() { ui.closeModal(); if (!playing) ui.title(saved); }, menu() { ui.settings(audio); }, sound() { audio.set('on', !audio.on); ui.settings(audio); }, music() { audio.set('music', !audio.music); ui.settings(audio); },
   async copy() { $('code').value = Saver.exportCode(app.game); $('code').select(); try { await navigator.clipboard.writeText($('code').value); ui.toast('Copied.'); } catch { ui.toast('Press Ctrl and C to copy it.'); } },
   paste() { try { const r = Saver.importCode($('code').value); use(r.game); saver.save(app.game); ui.closeModal(); ui.toast('Welcome back.'); } catch (e) { ui.toast(e.message, true); } },
-  buy(b) { app.game.buy(b.dataset.id); app.sync(); }, tie(b) { app.game.tie(Number(b.dataset.i)); app.sync(); }, closeClaim() { ui.closeClaim(); }, finish() { app.game.finish(); app.sync(); }, endNext(b) { ui.ending(Number(b.dataset.i)); },
+  buy(b) { app.game.buy(b.dataset.id); app.sync(); }, tie(b) { app.game.tie(Number(b.dataset.i)); app.sync(); }, closeClaim() { ui.closeClaim(); }, finish() { app.game.finish(); app.sync(); }, endNext(b) { ui.ending(Number(b.dataset.i)); if (app.game.endSeen && saver.getGame) saver.save(); },
   dog() { if (input.tookPile) return; if (ui.sel !== null) app.sniff(ui.sel); else ui.toast('Drag something from your desk to his nose.'); }, year(b) { ui.year = Number(b.dataset.i); ui.face = null; ui.book(); }, face(b) { ui.face = Number(b.dataset.i); ui.book(); },
   pileBy(b) { ui.pileBy = b.dataset.k; ui.piles(); $('desk').scrollTop = 0; }, fold(b) { const i = Number(b.dataset.i); if (!ui.shut.delete(i)) ui.shut.add(i); ui.piles(); }, deskUp() { $('desk').scrollTop -= 120; }, deskDown() { $('desk').scrollTop += 120; },
 };
@@ -90,6 +90,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------------------------------------------------------------- clock: the rules only need a slow tick; drawing asks for its own frames
+let told = -1; // the shelf the empty tube has already been mentioned for
 let playing = false; let saved = false; let last = 0;
 function tick(dt) { if (!playing || (ui.modalOpen && !manual)) return; app.game.tick(dt); if (app.game.events.length) app.sync(); if (app.game.up.dog) ui.dog(); }
 if (!manual) setInterval(() => { const now = performance.now(); const dt = Math.min(1, (now - last) / 1000); last = now; if (!document.hidden) tick(dt); }, 200);

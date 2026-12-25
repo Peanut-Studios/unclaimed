@@ -78,7 +78,7 @@ const medal = (k, C) => { k.d('M-16 -44H16L10 -4H-10Z', C); k.l('M0 -44V-6', CRE
 
 export const THINGS = {
   // hats
-  hat: [1, 44, 32, 0, -10, 24, (k, C) => beanie(k, C)], tophat: [1.05, 40, 36, 0, -18, 24, hatTall], cap: [1, 42, 26, -4, -10, 20, cap],
+  hat: [1, 44, 32, 0, -10, 24, (k, C) => beanie(k, C)], tophat: [1.05, 40, 36, 0, -18, 24, hatTall], toque: [1.05, 36, 38, 0, 24, 15, (k, C) => { for (const x of [-20, 20, 0]) k.e(x, x ? -20 : -28, 20, 18, PAPER, 4); k.d('M-28 -14H28L24 36H-24Z', PAPER, 4); k.r(-27, 16, 54, 18, 3, C, 3); }], cap: [1, 42, 26, -4, -10, 20, cap],
   sunhat: [1.15, 48, 24, 0, -14, 18, (k, C) => { k.e(0, 8, 50, 17, '#e6c987', 6); k.d('M-24 4C-24 -34 24 -34 24 4Z', '#e6c987', 5); k.d('M-25 -6C-10 2 10 2 25 -6V4C10 12 -10 12 -25 4Z', C, 3); }],
   bowler: [1.05, 44, 26, 0, -10, 22, (k, C) => { k.d('M-28 10C-30 -38 30 -38 28 10Z', C); k.r(-28, 0, 56, 10, 0, INK, 2); k.d('M-48 8C-30 20 30 20 48 8C44 26 -44 26 -48 8Z', C); }],
   flatcap: [1, 44, 22, 0, -6, 18, (k, C) => { k.d('M-42 8C-40 -26 24 -34 40 4C20 -2 -10 0 -42 8Z', C); k.d('M-42 8C-10 -2 24 -2 46 8C34 18 -20 18 -42 8Z', shadeOf(C), 3); }],
@@ -224,3 +224,6 @@ export const THINGS = {
 };
 
 export const thing = (key) => { const t = THINGS[key]; if (!t) throw new Error(`no drawing for ${key}`); return t; };
+
+// Where the string of a paper tag is tied, in drawing units. The tag hangs from there, 30 by 16, turned by half a radian.
+export const tagSpot = (key) => [Math.min(34, THINGS[key][1] * 0.72), -Math.min(34, THINGS[key][2] * 0.72)];

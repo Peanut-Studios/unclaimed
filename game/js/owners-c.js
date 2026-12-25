@@ -10,7 +10,7 @@ export const D1940 = [
   P('Dick Arden', 'mustard', 'hare', 'Fenwick Halt', 'black market man', 's2 bowler k tash', 'Dick\'s grandson comes instead, in a very good coat. He opens the case. Stockings, bananas (historic), and a list of names. Every widow in Fenwick Halt is on it, and beside each one: "paid". None of them had.', [
     ['suitcase', 'Case that opens like a shop', 'You are offered a banana by nobody.', 1],
     ['watch', 'Seven watches on one strap', 'They disagree.', 1],
-    ['hat', 'Sharp hat', 'Pulled down over a face that was never here.', 0],
+    ['bowler', 'Sharp hat', 'Pulled down over a face that was never here.', 0],
     ['coupons', 'Book of coupons', 'Printed on one side only. It is still damp.', 1]]),
   P('Joan Tully', 'green', 'acorn', 'Brindle Moor', 'land girl', 's1 headscarf y', 'Joan came to the farm afraid of cows and left it, in 1946, afraid of nothing. She asks whether you have ever driven a tractor. By the end of her visit you feel that you have.', [
     ['boot', 'Heavy boot', 'Two sizes too big, and three pairs of socks to argue.', 0],
@@ -58,7 +58,7 @@ export const D1930 = [
   P('Percy Gould', 'mustard', 'crown', 'Great Wending', 'grand hotel porter', 's1 cap k', 'Percy carried other people\'s cases for forty years and owned one himself. This one. He has never let anybody carry it. He lets you, as far as the door.', [
     ['suitcase', 'Case covered in stickers', 'All the best hotels. He had been to the back door of each.', 1],
     ['cap', 'Pillbox cap', 'The chin strap has left a permanent opinion.', 1],
-    ['glove', 'White cotton glove', 'It has never once been seen to touch the floor.', 0],
+    ['glove', 'Cotton glove', 'It has never once been seen to touch the floor.', 0],
     ['bell', 'Desk bell', 'Ding. Two generations of men stand up.', 0]]),
   P('Polly Gray', 'pink', 'crown', 'Moth Lane', 'chorus girl', 's1 bob g', 'Polly was fourth from the left for eleven years. She shows you the photograph and you find her at once. "Everybody does," she says, pleased. "I was half a beat late. On purpose."', [
     ['slipper', 'Tap shoe', 'Set it down gently. It will not be quiet.', 1],
@@ -66,7 +66,7 @@ export const D1930 = [
     ['lipstick', 'Stage paint', 'Meant to be seen from the back of the gods.', 1],
     ['purse', 'Evening purse', 'One coin for the last tram. She always walked.', 0]]),
   P('Ambrose Finn', 'teal', 'moon', 'Paper Quay', 'crime writer', 's2 long n specs', 'Ambrose left a manuscript on the 11:52 and nobody ever learned who did it. He is long gone, but his niece reads the final chapter to you aloud. It was the clerk. You both laugh, for slightly too long.', [
-    ['typewriter', 'Black typewriter', 'The ribbon still holds one word, if you hold it to the light: "YOU".', 1],
+    ['typewriter', 'Heavy typewriter', 'The ribbon still holds one word, if you hold it to the light: "YOU".', 1],
     ['pipe', 'Curved pipe', 'Bitten at every twist.', 0],
     ['magnifier', 'Reading glass', 'A fingerprint on it. His own, he always insisted.', 0],
     ['letter', 'Chapter in an envelope', '"There were nine people in the carriage. Then the tunnel."', 1]]),
@@ -99,7 +99,7 @@ export const D1930 = [
     ['pwatch', 'Stopwatch', 'Stopped at nine seconds. He never reset it.', 1],
     ['goggles', 'Racing goggles', 'Smoked, cracked, and grinning somehow.', 1],
     ['spanner', 'Greasy spanner', 'It fits a bolt that is now in the sea.', 1],
-    ['scarf', 'White silk scarf', 'Longer at one end. The propeller took an interest.', 0]]),
+    ['scarf', 'Long silk scarf', 'Longer at one end. The propeller took an interest.', 0]]),
   P('Fern Baxter', 'green', 'star', 'Saltmarsh', 'botanist', 's1 bun g specs', 'Fern found an orchid that nobody had named. She pressed it, lost it and described it for the rest of her life to people who nodded. Here it is. It gets her name. It smells, very faintly, of trains.', [
     ['book', 'Heavy flower press', 'There is one flower in it that is not in any of your books.', 1],
     ['magnifier', 'Folding lens', 'Hung on a bootlace, for kneeling with.', 0],
@@ -111,13 +111,13 @@ export const D1920 = [
   P('Rupert Wynne', 'blue', 'cat', 'Dunmere', 'stage hypnotist', 's1 tophat k beard', 'You wake up. The form is signed, the box is gone and there is a coin on the counter. According to the clock it has been two minutes. You feel extraordinarily well rested and can now play the flute.', [
     ['pwatch', 'Watch on a long chain', 'You have been looking at it for how long?', 1],
     ['poster', 'Rolled playbill', '"HE HAS NEVER ONCE BEEN HERE."', 1],
-    ['hat', 'Silk hat', 'Brushed clockwise. Always clockwise.', 0],
+    ['tophat', 'Silk hat', 'Brushed clockwise. Always clockwise.', 0],
     ['glove', 'Evening glove', 'The index finger is worn from pointing at eyes.', 0]]),
   P('Rosa Whitby', 'pink', 'cat', 'Gullhaven', 'wing walker', 's1 short k', 'Rosa danced the Charleston on the top wing of a biplane at a thousand feet. Her shoes came off over Gullhaven. One was handed in here, the other landed in a christening. They called the baby Rosa.', [
     ['slipper', 'Dancing shoe', 'It fell a thousand feet, and the heel is perfect.', 1],
     ['goggles', 'Small goggles', 'There is a moth in the padding. It had quite a day.', 1],
     ['scarf', 'Beaded scarf', 'Tied with a sailor\'s knot, for good reason.', 0],
-    ['compact', 'Silver compact', '"To the girl who waved. From the pilot who did not dare."', 1]]),
+    ['compact', 'Engraved compact', '"To the girl who waved. From the pilot who did not dare."', 1]]),
   P('Barnaby Todd', 'mustard', 'sun', 'Nettle End', 'beekeeper', 's2 sunhat n beard', 'Barnaby came to tell the bees that his wife had died, because you must, and could not say it. He told the clerk instead. It is written in the old ledger, in full. The clerk went and told them for him.', [
     ['smoker', 'Little bellows with a spout', 'Smells of pine and calm.', 1],
     ['sunhat', 'Hat with a veil', 'There is a hole mended with one long grey hair.', 1],
@@ -136,7 +136,7 @@ export const D1920 = [
   P('Theodora Quince', 'plum', 'snow', 'Winterhouse', 'polar explorer', 's1 beanie w', 'Theodora wintered at the end of the world with eleven men and a gramophone, and brought back all twelve. "They wanted to eat the records," she says in her last letter. "I put my foot down. We had the waltz."', [
     ['sextant', 'Brass instrument', 'For finding out where you are by asking a star.', 1],
     ['glove', 'Fur mitt', 'You put your hand in, and it is instantly June.', 0],
-    ['record', 'Thick black record', 'One waltz, worn down almost to the other side.', 0],
+    ['record', 'Thick old record', 'One waltz, worn down almost to the other side.', 0],
     ['tin', 'Tin of dried meat', 'The label says "Last". It has not been opened. They made it.', 1]]),
   P('Gilbert Snow', 'mustard', 'cat', 'Dunmere', 'silent film star', 's1 bowler k tash', 'Gilbert fell off nineteen trains for a living and only missed one. His films were lost in a fire, all of them except this. You hold it up to the lamp: a small man tips his hat to you, forty times.', [
     ['filmreel', 'Reel of film', 'Hold it to the light. He is falling over a dog.', 1],
@@ -145,7 +145,7 @@ export const D1920 = [
     ['mug', 'Shaving mug', 'For the moustache. The moustache had its own dressing room.', 0]]),
   P('Harriet Bloom', 'green', 'key', 'Nettle End', 'lady detective', 's1 cloche n specs', 'Harriet\'s last case was a missing passenger, 1911. She followed him all the way to this office, and here her notes stop. There is a pencilled line under the last page: "He is not lost. He is waiting. Leave a lamp."', [
     ['notebook', 'Shorthand notebook', '"Subject boards every night. Subject never gets off."', 1],
-    ['magnifier', 'Silver magnifier', 'It has made a good many butlers nervous.', 1],
+    ['magnifier', 'Heavy magnifier', 'It has made a good many butlers nervous.', 1],
     ['umbrella', 'Umbrella with a heavy handle', 'Not entirely for rain.', 0],
     ['photo', 'Blurred photograph', 'A man on a platform. The lamp is sharp. He is not.', 1]]),
   P('Hugo Bright', 'orange', 'snow', 'Winterhouse', 'toymaker', 's1 bald w specs beard', 'Hugo made a wooden dog for a boy who had gone by the time it was finished. He kept putting it on the train, in case. It came back thirty-one times. Your dog sniffs it, and sits down beside it.', [
@@ -174,7 +174,7 @@ export const D1910 = [
   P('Josiah Flint', 'green', 'bell', 'Copperhill', 'gravedigger', 's2 flat w tash ghost', 'Somebody has filled in the holes in the station flower bed, very neatly, and squared the edges. The spade is gone. In its place are eleven snowdrops, planted in a row, exactly six feet long.', [
     ['spade', 'Short spade', 'The edge is bright from years of being careful.', 1],
     ['pipe', 'Clay pipe', 'Smoked in the rain, bowl down.', 0],
-    ['notebook', 'Black book', 'Names, dates, and one kind thing about each.', 1],
+    ['notebook', 'Small book', 'Names, dates, and one kind thing about each.', 1],
     ['lantern', 'Small storm lamp', 'He talked to them, the vicar said. He said goodnight.', 1]]),
   P('Minnie Alder', 'orange', 'hare', 'Nettle End', 'child who never grew', 's1 long g child ghost', 'The doll is not on the shelf in the morning. She is on the chair by the window, facing the trains, and there is a second small dent in the cushion. You find a skipping rope and leave it there. It is used.', [
     ['doll', 'Doll with a cracked face', 'She has been told a great many secrets, and it shows.', 1],
@@ -190,7 +190,7 @@ export const D1910 = [
     ['sash', 'Three-striped sash', 'Pinned, unpinned, and pinned again through the same holes.', 1],
     ['chain', 'Chain and padlock', 'The railings are included.', 1],
     ['hammer', 'Hammer in a muff', 'For windows. It has a silk lining.', 1],
-    ['umbrella', 'Black umbrella', 'Bent at the exact height of a policeman\'s hat.', 0]]),
+    ['umbrella', 'Long umbrella', 'Bent at the exact height of a policeman\'s hat.', 0]]),
   P('Captain Elias Mund', 'blue', 'rose', 'Saltmarsh', 'ship\'s captain', 's1 cap w beard ghost', 'There is seawater on the counter in the shape of two elbows. He has written in the ledger, in a fine round hand: "Vessel lost. Crew saved. Kindly tell my wife I was not the last off. The cat was."', [
     ['sextant', 'Sextant in a box', 'Set to a latitude with nothing at it.', 1],
     ['bottle', 'Bottle with a ship in it', 'Look closely. There is a light on, below.', 1],

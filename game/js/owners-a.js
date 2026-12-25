@@ -51,8 +51,8 @@ export const D2020 = [
     ['notebook', 'Tally book', 'Pencil strokes in fives, and one tiny drawing of twins.', 1]]),
   P('Theo Mistry', 'green', 'cat', 'Little Wending', 'magician', 's4 tophat k tash', 'Theo asks you to pick a card before he signs. You pick one. It is the claim form, filled in, with your name spelled correctly.', [
     ['cards', 'Pack of cards', 'Fifty-two sevens of hearts.', 1],
-    ['hat', 'Tall hat', 'Deeper inside than it is outside.', 1],
-    ['glove', 'White glove', 'There is a coin in every finger.', 0],
+    ['tophat', 'Tall hat', 'Deeper inside than it is outside.', 1],
+    ['glove', 'Stage glove', 'There is a coin in every finger.', 0],
     ['phone', 'Phone', 'The last message says: "Dad, where is the rabbit."', 0]]),
 ];
 
@@ -61,7 +61,7 @@ export const D2010 = [
     ['knife', 'Roll of kitchen knives', 'Sharper than anything on this railway, including the staff.', 1],
     ['notebook', 'Stained recipe book', 'One page is only the word BUTTER, underlined.', 1],
     ['tin', 'Tin of salt', 'Seven kinds in seven twists of paper.', 0],
-    ['hat', 'Tall paper hat', 'Folded once, with great regret.', 0]]),
+    ['toque', 'Tall paper hat', 'Folded once, with great regret.', 0]]),
   P('Lena Hart', 'teal', 'moon', 'Moth Lane', 'night nurse', 's3 pony n', 'Lena works while everybody sleeps, like you. You drink tea together until the 4:10. She says the trick to nights is to have one lamp that is yours.', [
     ['lantern', 'Little reading lamp', 'Clips to a book. The battery has been changed many times.', 0],
     ['flask', 'Tall flask', 'A sticker: "Decaf is a lie told to the tired."', 0],
@@ -72,7 +72,7 @@ export const D2010 = [
     ['phone', 'Phone with a cracked corner', 'Four hundred missed calls, all from "Mother of Groom".', 1],
     ['sewing', 'Tiny sewing kit', 'White thread nearly gone, every other colour untouched.', 0],
     ['heel', 'Flat folding shoes', 'For after ten o\'clock, when the dancing gets serious.', 0]]),
-  P('Dev Kapoor', 'blue', 'fish', 'Ashlow', 'cycle courier', 's4 helmet k', 'Dev once took a kidney across the city in eleven minutes. The parcel he left here was only a birthday cake. He looks at it, then at you. "Best not," he agrees.', [
+  P('Dev Kapoor', 'blue', 'fish', 'Ashlow', 'cycle courier', 's4 helmet k', 'Dev once took a kidney across the city in eleven minutes. He has cycled with one cold foot ever since he lost the sock. He puts it on at the counter, clicks the light twice, and is gone before the door shuts.', [
     ['helmet', 'Cycle helmet', 'Scratched on the left. Always the left.', 1],
     ['bag', 'Courier bag', 'The strap has been shortened for speed.', 1],
     ['torch', 'Clip-on light', 'Set to a blink that means "I can see you, taxi".', 0],
@@ -80,7 +80,7 @@ export const D2010 = [
   P('Sadie Amos', 'red', 'moon', 'Ashlow', 'tattooist', 's1 bob k', 'Sadie tells you that nobody ever asks for the thing they really want on the first visit. She offers you a small lantern on the wrist, for free. You think about it all night.', [
     ['sketch', 'Sketchbook of swallows', 'Each one is slightly braver than the last.', 1],
     ['tin', 'Tin of small ink bottles', 'The black is nearly gone.', 1],
-    ['glove', 'Thin black glove', 'Very steady hands have worn this.', 0],
+    ['glove', 'Thin leather glove', 'Very steady hands have worn this.', 0],
     ['cassette', 'Homemade tape', 'Labelled "Songs for people who are trying not to flinch".', 0]]),
   P('Walter Finch', 'mustard', 'feather', 'Hollin Vale', 'birdwatcher', 's1 flat w specs', 'Walter has waited forty years to see one particular warbler. It landed on the lost property sign as he came in. You both stand very still for a quarter of an hour.', [
     ['binoculars', 'Old binoculars', 'The strap has been mended with garden twine.', 1],
@@ -189,7 +189,7 @@ export const D1990 = [
     ['mug', 'Tin mug', 'The handle has been re-riveted by somebody who knows how.', 0],
     ['wallet', 'Fat wallet', 'Receipts, receipts, and one school photograph.', 0]]),
   P('Beatriz Lima', 'red', 'rose', 'Three Wells', 'ballroom dancer', 's3 bun k', 'Beatriz and her partner came fourth in 1993. "Fourth is a very good place," she says. "Nobody asks you for a speech." She shows you the turn that cost them third. It was worth it.', [
-    ['heel', 'Silver dance shoe', 'The sole is brushed suede, for spinning.', 1],
+    ['heel', 'Dance shoe', 'The sole is brushed suede, for spinning.', 1],
     ['rosette', 'Fourth place rosette', 'Ironed.', 1],
     ['perfume', 'Hair lacquer', 'One more spray would hold up a bridge.', 0],
     ['photo', 'Photo in a frame', 'Two people, mid-turn, not looking at the camera at all.', 0]]),

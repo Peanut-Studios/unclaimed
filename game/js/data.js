@@ -48,17 +48,17 @@ export const RULES = {
 // value(level) is what the tool does at that level; level 0 is what you start with.
 const up = (id, name, icon, vals, costs, line) => ({ id, name, icon, vals, costs, line, max: costs.length });
 export const UPGRADES = [
-  up('hands', 'Bigger hands', 'glove', [4, 6, 8, 11, 15, 20, 27, 36, 48], [12, 45, 320, 1200, 4200, 11000, 28000, 86000], (v) => `Carry ${v} things at once`),
-  up('reach', 'Longer arms', 'coat', [24, 31, 39, 48, 58, 70, 84], [30, 180, 1100, 4600, 16000, 55000], (v) => `Sweep a path ${Math.round(v * 2 / 48 * 10) / 10} hands wide`),
+  up('hands', 'Bigger hands', 'glove', [4, 6, 8, 11, 15, 20, 27, 36, 48], [12, 45, 320, 1200, 4200, 11000, 28000, 130000], (v) => `Carry ${v} things at once`),
+  up('reach', 'Longer arms', 'coat', [24, 31, 39, 48, 58, 70, 84], [30, 180, 1100, 4600, 16000, 55000], (v) => `Sweep a path ${v < 48 ? `${Math.round((v / 24 - 1) * 100)}% wider than bare hands` : `${Math.round(v / 24 * 10) / 10} times as wide as bare hands`}`),
   up('neat', 'Neat stacks', 'suitcase', [1.5, 1.8, 2.2, 2.6, 3, 3.5], [60, 610, 3200, 14000, 52000], (v) => `A full armful pays x${v}`),
-  up('desk', 'Deep pockets', 'backpack', [0, 1, 2, 3, 5, 8], [40, 340, 1500, 6800, 24000], (v) => `While you sweep, ${v === 1 ? 'one tagged thing' : `up to ${v} tagged things`} in your path come${v === 1 ? 's' : ''} along to the desk`),
+  up('desk', 'Deep pockets', 'backpack', [0, 1, 2, 3, 5, 8], [40, 340, 1500, 6800, 24000], (v) => `A sweep also brings ${v === 1 ? 'a tagged thing' : `up to ${v} tagged things`} to your desk`),
   up('boxes', 'Another box', 'trunk', [3, 4, 5, 6, 7, 8], [50, 490, 2500, 9800, 34000], (v) => `Work on ${v} people at once`),
   up('label', 'Label gun', 'label', [0, 1], [130], () => 'Writes initials and stations on the desk, so you can read them at a glance'),
-  up('lamp', 'Brighter lamp', 'lantern', [0, 60, 95, 140, 200], [150, 1300, 8000, 30000], (v) => (v ? `Buried tags glow within ${Math.round(v / 24)} hands of your pointer. Click a glow to pull it out` : '')),
-  up('dog', 'Parcel the dog', 'collar', [0, 26, 18, 12, 8, 5], [380, 1700, 8600, 23000, 100000], (v) => (v ? `He sniffs a thing and digs up another from the same person, then rests ${v} s` : '')),
-  up('trolley', 'Trolley', 'basket', [1, 2, 3, 4, 5], [720, 4900, 22000, 92000], (v) => `Sweep up ${v} kinds of thing together`),
-  up('tube', 'Pneumatic tube', 'tube', [0, 1, 2, 3, 4, 6, 8], [490, 1900, 7600, 22000, 60000, 200000], (v) => (v ? `Every ${RULES.tubeEvery} s it swallows ${v} of the kind you point it at. Click a shelf to point it` : '')),
-  up('wage', 'Night rate', 'purse', [1, 1.3, 1.7, 2.2, 2.9, 3.8, 5, 6.5], [100, 680, 3200, 11000, 34000, 130000, 440000], (v) => `Everything pays x${v}`),
+  up('lamp', 'Brighter lamp', 'lantern', [0, 60, 95, 140, 200], [150, 1300, 8000, 30000], (v) => (v ? `A ${v > 150 ? 'huge' : v > 100 ? 'wide' : v > 70 ? 'bigger' : 'small'} light: buried tags glow. Click one to pull it out` : '')),
+  up('dog', 'Parcel the dog', 'collar', [0, 26, 18, 12, 8, 5], [380, 1700, 8600, 23000, 160000], (v) => (v ? `Sniffs a thing, digs up another from that person, rests ${v} s` : '')),
+  up('trolley', 'Trolley', 'basket', [1, 2, 3, 4, 5], [720, 4900, 22000, 150000], (v) => `Sweep up ${v} kinds of thing together`),
+  up('tube', 'Pneumatic tube', 'tube', [0, 1, 2, 3, 4, 6, 8], [490, 1900, 7600, 22000, 60000, 550000], (v) => (v ? `Every ${RULES.tubeEvery} s it swallows ${v} of the kind you point it at. Click a shelf to point it` : '')),
+  up('wage', 'Night rate', 'purse', [1, 1.3, 1.7, 2.2, 2.9, 3.8, 5, 6.5], [100, 680, 3200, 11000, 34000, 250000, 1200000], (v) => `Everything pays x${v}`),
 ];
 export const upgrade = (id) => UPGRADES.find((u) => u.id === id);
 

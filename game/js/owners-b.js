@@ -109,9 +109,9 @@ export const D1970 = [
 
 export const D1960 = [
   P('Ronnie Vale', 'red', 'heart', 'Pickle Sands', 'pop singer', 's2 short k', 'Ronnie and the Vales had one hit. It was about a girl on a platform. She was real, he says, and she had this exact suitcase. He was going to give it back. He leaves his number, in case.', [
-    ['mic', 'Silver microphone', 'The kind you have to lean on.', 1],
+    ['mic', 'Stage microphone', 'The kind you have to lean on.', 1],
     ['comb', 'Steel comb', 'Enough grease to run a small engine.', 0],
-    ['record', 'Gold-painted record', 'You can see the ordinary record underneath.', 1],
+    ['record', 'Painted record', 'You can see the ordinary record underneath.', 1],
     ['suitcase', 'Small smart suitcase', 'A girl\'s. Inside: one glove and a train timetable.', 0]]),
   P('Rosemary Vane', 'teal', 'heart', 'Dunmere', 'air hostess', 's1 bob y', 'Rosemary has been round the world forty times and only ever lost her things here. "In the sky, it can only be in one of two places," she explains. She points out your exits, out of habit.', [
     ['cap', 'Neat little cap', 'It is pinned at an angle that took two weeks to learn.', 1],
@@ -129,7 +129,7 @@ export const D1960 = [
     ['specs', 'Winged spectacles', 'Behind them, people assumed, was a secretary.', 0],
     ['tin', 'Lunch tin', 'A drawing of the moon, with a small pencil cross on it.', 0]]),
   P('Ambrose King', 'green', 'thistle', 'Pickle Sands', 'cricket umpire', 's5 flat w', 'Ambrose gave his own brother out in 1964 and they did not speak for eleven years. The brother is with him today. "It was going down leg," says the brother. "It was not," says Ambrose. They leave arm in arm.', [
-    ['ball', 'Hard red ball', 'Scuffed on one side by somebody who should know better.', 0],
+    ['ball', 'Hard leather ball', 'Scuffed on one side by somebody who should know better.', 0],
     ['coat', 'Long pale coat', 'Six pebbles in the pocket, for counting to six.', 1],
     ['sunhat', 'Broad hat', 'It has looked straight at the sun and said "not out".', 1],
     ['tin', 'Sandwich tin', 'Egg. You can tell. After sixty years you can still tell.', 0]]),
@@ -161,7 +161,7 @@ export const D1960 = [
 ];
 
 export const D1950 = [
-  P('Edith Marrable', 'blue', 'bell', 'Great Wending', 'bell ringer', 's1 bun w', 'Edith rang the bells for the Coronation and the rope took her up with it. She was eleven. "I could see the sea," she says. She has never told anyone, in case they shortened the rope.', [
+  P('Edith Marrable', 'blue', 'bell', 'Great Wending', 'bell ringer', 's1 bun w', 'Edith rang the bells for the Coronation in 1953 and the rope took her up with it. She was eleven. "I could see the sea," she says. She has never told anyone, in case they shortened the rope.', [
     ['glove', 'Leather palm glove', 'Burned smooth along one line.', 1],
     ['bell', 'Handbell', 'It says "TENOR" and it means it.', 1],
     ['hairband', 'School ribbon', 'Snagged at a great height.', 0],
@@ -205,7 +205,7 @@ export const D1950 = [
     ['basket', 'Wire crate', 'One bottle rings differently. That one was his tea.', 1],
     ['notebook', 'Round book', '"No. 14, one less now. Knock and say hello."', 1],
     ['torch', 'Bicycle lamp', 'For four in the morning in every month.', 0],
-    ['glove', 'Damp wool glove', 'Never got fully dry between 1951 and 1968.', 0]]),
+    ['glove', 'Damp wool glove', 'It has not been fully dry since 1951.', 0]]),
   P('Edwin Marsh', 'blue', 'crown', 'Hollin Vale', 'schoolboy', 's1 cap y child', 'Edwin is eighty-two and has come for his conkers. The big one, a sixty-niner, is still on its string. He takes one careful swing at the counter. It is a seventy-er.', [
     ['conker', 'Conker on a string', 'Baked, pickled and, he swears, not baked or pickled.', 1],
     ['cap', 'School cap', 'It was used to carry a frog. The frog did not mind.', 0],

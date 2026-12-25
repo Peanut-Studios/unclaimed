@@ -60,7 +60,7 @@ export class Bot {
   // Which tagged thing to pull out next: one that belongs with something already found, else one from the newest decade.
   fetch(g) {
     const room = ATTENTION - g.desk.length; const held = [...g.desk, ...g.boxes.flatMap((b) => b.things)];
-    const seen = g.heap.items.filter((t) => t.tagged >= 0 && (g.heap.exposed(t) || (g.up.lamp && !t.gone && (t.id * 7 + g.stats.armfuls) % 40 < g.up.lamp)));
+    const seen = g.heap.items.filter((t) => t.tagged >= 0 && (g.heap.exposed(t) || (g.up.lamp && !t.gone && g.lit(t) && (t.id * 7 + g.stats.armfuls) % 40 < g.up.lamp)));
     if (this.smart) for (const t of seen) {
       if (g.thing(t.id).owner === PASSENGER_ID || !this.seen.has(t.id)) continue; const m = this.mates(g, t.id); if (!held.some((id) => m.includes(id))) continue;
       const b = g.boxes.findIndex((x) => x.things.length && x.things.length < BOX && m.includes(x.things[0])); if (b >= 0) return { act: 'take', id: t.id, x: t.x, y: t.y, to: b, time: PACE.take + PACE.match }; if (room > 0) return { act: 'take', id: t.id, x: t.x, y: t.y, to: 'desk', time: PACE.take };
@@ -90,9 +90,8 @@ export class Bot {
     return best;
   }
 
-  // Nothing fits: take a doubtful box apart, or put something back on the pile.
+  // Nothing fits: put something back on the pile.
   shuffle(g) {
-    const b = g.boxes.findIndex((x) => x.things.length && x.tries); if (b >= 0) return { act: 'move', id: g.boxes[b].things[0], to: 'desk', time: 2 };
     this.turn = (this.turn || 0) + 1; const all = [...g.desk, ...g.boxes.flatMap((x) => x.things)]; if (!all.length) return null; const id = all[this.turn % all.length]; return { act: 'move', id, to: 'pile', x: 420, y: 560, time: 2 };
   }
 
