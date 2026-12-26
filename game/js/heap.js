@@ -9,7 +9,12 @@ import { makeRng } from './rng.js';
 export const UNIT = 0.5; // stage units per drawing unit: a typical thing is about 45 wide
 export const CX = 428; export const BASE = 668;
 const CELL = 36; const COLS = Math.ceil(880 / CELL); const ROWS = Math.ceil(740 / CELL);
-const HALF = (d) => 396 - 150 * (d / 11); const HIGH = (d) => 424 - 236 * (d / 11);
+const HALF = (d) => 396 - 150 * (d / 11); const HIGH = (d) => 424 - 236 * (d / 11); // the mound the places are dealt in; mound() then gives each shell its real size
+
+// How big the pile looks, in parts of its first size, while so many things (in thousands) are left. It shrinks fast at first,
+// because the first thousand things take a player half an hour, and slowly at the end, so that there is still something to sweep.
+const LOOKS = [0.08, 0.16, 0.235, 0.295, 0.35, 0.405, 0.465, 0.54, 0.635, 0.78, 1]; const WIDE = 416; const TALL = 450;
+export const mound = (left) => { const t = Math.max(0, Math.min(10, left / 500)); const i = Math.min(9, Math.floor(t)); const a = LOOKS[i] + (LOOKS[i + 1] - LOOKS[i]) * (t - i); return [WIDE * a ** 0.42, TALL * a ** 0.58]; };
 
 // The heap leans on nothing: things on the floor lie in a band that curves like the front of a mound.
 export const floorAt = (x, id = 0) => { const u = Math.min(1, Math.abs(x - CX) / 430); return BASE + 22 - u * u * 46 - ((id * 37) % 30); };
@@ -20,6 +25,7 @@ export class Heap {
     this.items = []; this.cells = Array.from({ length: COLS * ROWS }, () => []); this.topZ = 0; this.left = 0;
     const rng = makeRng(seed); const sum = COMMON_WEIGHT.reduce((a, b) => a + b); const commons = TOTAL - TAGGED.length; let given = 0; const colors = Object.keys(COLORS);
     const plan = DECADES.map((_, d) => { const n = d === DECADES.length - 1 ? commons - given : Math.round(commons * COMMON_WEIGHT[d] / sum); given += n; return n; });
+    let inside = 0; // things in this shell and the ones within it
     // Built from the inside out: the oldest decade is the core, each newer one a shell over it.
     for (let d = DECADES.length - 1; d >= 0; d--) {
       const list = [];
@@ -28,12 +34,13 @@ export class Heap {
         list.push({ kind, tagged: -1, look: { key: KINDS[kind].keys[era], color: rng.next() < 0.7 ? rng.pick(colors) : null, sign: null, tag: false, plain: rng.int(0, 3) } });
       }
       for (const t of TAGGED) if (t.decade === d) list.push({ kind: -1, tagged: t.id, look: lookOf(t) });
-      const order = rng.pickDistinct(list, list.length);
+      inside += list.length; const shell = mound(inside); const order = rng.pickDistinct(list, list.length);
       // Tagged things keep to the upper part of their shell, so a new layer always shows a few at once.
       order.sort((a, b) => (a.tagged >= 0 ? 0.35 + ((a.tagged * 0.618) % 1) * 0.65 : 0.5) - (b.tagged >= 0 ? 0.35 + ((b.tagged * 0.618) % 1) * 0.65 : 0.5));
       for (const it of order) {
         let x; let y; const w = HALF(d); const h = HIGH(d);
         do { x = CX + (rng.next() * 2 - 1) * w; y = BASE + 14 - rng.next() * (h + 14); } while (!this.inMound(x, y, w, h));
+        const [mw, mh] = shell; x = CX + (x - CX) * (mw / w); y = Math.min(BASE - (BASE - y) * (y < BASE ? mh / h : 1), floorAt(x, this.items.length));
         this.add({ ...it, decade: d, x, y, rot: (rng.next() - 0.5) * (it.tagged >= 0 ? 0.9 : 2.6) });
       }
       this.settle(this.items.filter((it) => !this.held(it))); // nothing starts in mid-air
@@ -142,7 +149,21 @@ export class Heap {
   take(ids) {
     const queue = [];
     for (const id of ids) { const it = this.items[id]; if (it.gone) continue; this.lift(it); it.gone = true; this.left--; this.version++; this.wake(it, queue); }
-    return this.settle(queue);
+    const all = this.settle(queue); if (ids.length) all.push(...this.slump());
+    const once = new Map(); for (const f of all) if (!once.has(f.it)) once.set(f.it, f); return [...once.values()]; // a thing that fell twice is shown falling once, from where it was
+  }
+
+  // The pile sags as it gets smaller: what sticks out of the shape it should have by now slides down and in, onto the rest.
+  slump(most = 60) {
+    const [w, h] = mound(this.left); const out = []; const over = (it, deep) => { const u = Math.abs(it.x - CX) / (w - deep * 0.6); return u >= 1 || it.y < BASE - (h - deep) * (1 - u ** 1.7); };
+    for (const it of this.items) if (!it.gone && it.y < floorAt(it.x, it.id) + 1 && over(it, -8)) out.push(it);
+    if (!out.length) return out; if (out.length > most) { out.sort((a, b) => a.y - b.y); out.length = most; } out.sort((a, b) => a.z - b.z); const moved = []; const queue = [];
+    for (const it of out) {
+      const x0 = it.x; const y0 = it.y; const deep = 6 + ((it.id * 37) % 34); this.lift(it); this.wake(it, queue); it.z = ++this.topZ;
+      for (let i = 0; i < 160 && over(it, deep); i++) { it.y = Math.min(it.y + 5, floorAt(it.x, it.id)); it.x += Math.sign(CX - it.x) * Math.min(3, Math.abs(CX - it.x)); }
+      this.place(it); moved.push({ it, x0, y0 });
+    }
+    return [...moved, ...this.settle([...queue, ...out.filter((it) => !it.queued)])];
   }
 
   wake(it, queue) { for (const id of this.near(it.x - 40, it.y - 40, it.x + 40, it.y + 40)) { const o = this.items[id]; if (!o.queued && this.rests(o, it)) { o.queued = true; queue.push(o); } } }
@@ -184,5 +205,6 @@ export class Heap {
     const bin = atob(data.gone); if (bin.length !== Math.ceil(this.items.length / 8)) throw new Error('bad pile');
     for (const it of this.items) if (bin.charCodeAt(it.id >> 3) & (1 << (it.id & 7))) { this.lift(it); it.gone = true; this.left--; this.version++; }
     for (const [id, x, y] of data.moved || []) { const it = this.items[id]; if (!it || it.gone || !Number.isFinite(x + y)) continue; this.lift(it); it.x = x; it.y = y; it.z = ++this.topZ; this.place(it); }
+    this.slump(TOTAL); this.settle(this.items.filter((it) => !it.gone && !this.held(it))); // nights saved when the pile kept its size
   }
 }
