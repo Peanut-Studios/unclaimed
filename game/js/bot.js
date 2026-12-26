@@ -16,6 +16,7 @@ export class Bot {
     const passenger = g.desk.find((id) => g.thing(id).owner === PASSENGER_ID); if (passenger !== undefined) return { act: 'move', id: passenger, to: 'long', time: 2 };
     if (g.longReady) return { act: 'finish', time: 3 };
     const full = g.boxes.findIndex((b) => b.things.length === BOX); if (full >= 0) return { act: 'tie', box: full, time: PACE.tie };
+    if (g.errands.notes.length && g.errands.on < 0) return { act: 'note', i: Math.max(0, g.errands.notes.findIndex((n) => n.gift === 'lights')), time: 2 };
     const buy = UPGRADES.filter((u) => g.canBuy(u.id)).sort((a, b) => g.cost(a.id) - g.cost(b.id))[0]; if (buy) return { act: 'buy', id: buy.id, time: PACE.buy };
     if (!this.smart && (this.turn = (this.turn || 0) + 1) % 4 === 0) { const s = this.sweep(g); if (s) return s; }
     return this.match(g) || this.sniff(g) || this.fetch(g) || this.sweep(g) || this.shuffle(g) || { act: 'wait', time: 1 };
@@ -60,7 +61,7 @@ export class Bot {
   // Which tagged thing to pull out next: one that belongs with something already found, else one from the newest decade.
   fetch(g) {
     const room = ATTENTION - g.desk.length; const held = [...g.desk, ...g.boxes.flatMap((b) => b.things)];
-    const seen = g.heap.items.filter((t) => t.tagged >= 0 && (g.heap.exposed(t) || (g.up.lamp && !t.gone && g.lit(t) && (t.id * 7 + g.stats.armfuls) % 40 < g.up.lamp)));
+    const seen = g.heap.items.filter((t) => t.tagged >= 0 && (g.heap.exposed(t) || ((g.up.lamp || g.errands.lights) && !t.gone && g.lit(t) && (g.errands.lights > 0 || (t.id * 7 + g.stats.armfuls) % 40 < g.up.lamp))));
     if (this.smart) for (const t of seen) {
       if (g.thing(t.id).owner === PASSENGER_ID || !this.seen.has(t.id)) continue; const m = this.mates(g, t.id); if (!held.some((id) => m.includes(id))) continue;
       const b = g.boxes.findIndex((x) => x.things.length && x.things.length < BOX && m.includes(x.things[0])); if (b >= 0) return { act: 'take', id: t.id, x: t.x, y: t.y, to: b, time: PACE.take + PACE.match }; if (room > 0) return { act: 'take', id: t.id, x: t.x, y: t.y, to: 'desk', time: PACE.take };
@@ -81,9 +82,9 @@ export class Bot {
   sweep(g) {
     // Looks at a handful of starting points and takes the richest path: nearest thing of the same kind, again and again.
     const seen = g.heap.items.filter((it) => it.kind >= 0 && g.heap.exposed(it)); if (!seen.length) return null;
-    const cap = g.val('hands'); const reach = g.val('reach'); let best = null; const by = KINDS.map((_, k) => seen.filter((s) => s.kind === k));
+    const cap = g.cap; const want = this.smart && g.errands.active ? g.errands.active.kind : -1; const reach = g.arm; let best = null; const by = KINDS.map((_, k) => seen.filter((s) => s.kind === k));
     for (let i = 0; i < 6; i++) {
-      const s = seen[(g.stats.armfuls * 31 + i * 17) % seen.length]; const pool = by[s.kind].filter((o) => o !== s); const path = [s]; let len = 0;
+      const from = want >= 0 && by[want].length ? by[want] : seen; const s = from[(g.stats.armfuls * 31 + i * 17) % from.length]; const pool = (g.kindsAtOnce >= KINDS.length ? seen : by[s.kind]).filter((o) => o !== s); const path = [s]; let len = 0;
       while (path.length < cap && pool.length) { const p = path[path.length - 1]; pool.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)); const n = pool.shift(); const d = Math.hypot(n.x - p.x, n.y - p.y); if (d > 260) break; len += Math.max(0, d - reach); path.push(n); }
       const time = PACE.sweep + len * PACE.travel + path.length * PACE.perThing; const score = path.length * (path.length >= cap ? g.val('neat') : 1) / time; if (!best || score > best.score) best = { act: 'sweep', path: path.map((o) => [o.x, o.y]), id: s.id, time, score };
     }
@@ -105,7 +106,7 @@ export class Bot {
 
   do(g, a) {
     if (a.act === 'move') g.move(a.id, a.to, a.x, a.y); else if (a.act === 'tie') this.tie(g, a.box);
-    else if (a.act === 'buy') g.buy(a.id); else if (a.act === 'sniff') { const went = g.sniff(a.id); this.scent(g, a.id, went ? g.dog.id : undefined); } else if (a.act === 'take') g.take(a.id, a.x, a.y, a.to); else if (a.act === 'finish') g.finish();
+    else if (a.act === 'buy') g.buy(a.id); else if (a.act === 'sniff') { const went = g.sniff(a.id); this.scent(g, a.id, went ? g.dog.id : undefined); } else if (a.act === 'take') g.take(a.id, a.x, a.y, a.to); else if (a.act === 'finish') g.finish(); else if (a.act === 'note') g.errands.accept(a.i);
     else if (a.act === 'sweep') { if (g.startSweep(a.id)) { for (let i = 1; i < a.path.length; i++) { const [x0, y0] = a.path[i - 1]; const [x1, y1] = a.path[i]; for (let s = 0.5; s <= 1; s += 0.5) g.sweep(x0 + (x1 - x0) * s, y0 + (y1 - y0) * s); } g.endSweep(); } }
     // Point the tube at whatever shows most of.
     return a.time / this.speed;

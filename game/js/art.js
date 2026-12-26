@@ -82,7 +82,7 @@ export class Sprites {
 // ------------------------------------------------------------------ people, as poster portraits
 const SKINS = { s1: '#f0c7a2', s2: '#e2ac82', s3: '#c98d62', s4: '#a56b45', s5: '#74462e' };
 const HAIR = { k: '#23262b', n: '#6b4229', g: '#c4622d', y: '#e3b75a', w: '#e9e4d6' };
-// face: tokens from owners-*.js, such as 's5 afro k specs'. Draws a bust in a 200 x 220 box.
+// face: tokens from owners-*.js, such as 's5 afro k specs'. 'soft' and 'grin' are moods; the clothes follow from the rest. Draws a bust in a 200 x 220 box.
 export function drawPortrait(g, face, colorName, sign) {
   const T = new Set(face.split(' ')); const k = pen(g); const has = (x) => T.has(x);
   const skin = SKINS[[...T].find((x) => SKINS[x])] || SKINS.s2; const hair = HAIR[[...T].find((x) => HAIR[x])] || HAIR.n;
@@ -97,14 +97,22 @@ export function drawPortrait(g, face, colorName, sign) {
   if (has('pony')) k.d('M28 -40C70 -40 66 10 52 34C50 10 44 -8 26 -20Z', hair, 6);
   if (has('afro')) k.e(0, -26, 60, 54, hair, 10);
   k.d('M-78 120C-78 62 -44 50 -18 46H18C44 50 78 62 78 120Z', C, 13);
-  k.r(-15, 18, 30, 40, 8, skin, 7); k.d('M-24 46L0 78L24 46L34 52L6 100H-6L-34 52Z', dark, 0); k.d('M-15 46L0 66L15 46Z', '#f4e8ca', 3);
+  const wear = [...`${face}${colorName}${sign}`].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % 4; k.r(-15, 18, 30, 40, 8, skin, 7);
+  if (wear === 0) { k.d('M-24 46L0 78L24 46L34 52L6 100H-6L-34 52Z', dark, 0); k.d('M-15 46L0 66L15 46Z', '#f4e8ca', 3); } // coat over a shirt
+  else if (wear === 1) { k.r(-23, 36, 46, 24, 8, mix(C, '#fff0c0', 0.25), 6); k.l('M-21 48H21', dark, 2.5); } // roll neck
+  else if (wear === 2) { k.d('M-20 45L0 88L20 45L10 44H-10Z', '#f4e8ca', 3); k.l('M0 88V120', dark, 4); for (const y of [96, 108]) k.e(8, y, 3.4, 3.4, '#dcab45', 1); } // cardigan
+  else { k.d('M-22 45C-14 62 14 62 22 45L16 44C10 54 -10 54 -16 44Z', dark, 0); g.save(); g.clip(new Path2D('M-78 120C-78 62 -44 50 -18 46H18C44 50 78 62 78 120Z')); g.fillStyle = mix(C, '#fff0c0', 0.45); for (const y of [74, 94, 112]) g.fillRect(-80, y, 160, 7); g.restore(); } // stripes
   k.e(-37, -10, 7, 10, skin, 3); k.e(37, -10, 7, 10, skin, 3);
   k.d('M-36 -26C-36 -62 36 -62 36 -26V-4C36 22 16 36 0 36S-36 22 -36 -4Z', skin, 9);
   // face: two eyes, a nose plane and a small mouth
   g.fillStyle = '#23303a'; circle(g, -14, -8, 3.4); circle(g, 14, -8, 3.4); g.fillStyle = mix(skin, '#8a3f2a', 0.3); g.fill(new Path2D('M0 -8L7 9H-2Z'));
-  g.strokeStyle = '#7d3b30'; g.lineWidth = 3; g.lineCap = 'round'; g.stroke(new Path2D('M-9 18C-4 23 5 23 10 17')); g.strokeStyle = mix(hair, '#23303a', 0.3); g.stroke(new Path2D('M-20 -17L-9 -19M9 -19L20 -17'));
+  const mouth = () => {
+    g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = '#7d3b30'; if (!has('grin')) { g.stroke(new Path2D(has('soft') ? 'M-7 19.500C-3 21 4 21 8 19.500' : 'M-9 18C-4 23 5 23 10 17')); return; }
+    g.fillStyle = '#7d3b30'; g.fill(new Path2D('M-12 15C-8 29 9 29 13 15Z')); g.fillStyle = '#f8f0dc'; g.fill(new Path2D('M-9 16.500H10L8.500 20H-7.500Z'));
+  };
+  mouth(); g.strokeStyle = mix(hair, '#23303a', 0.3); g.stroke(new Path2D(has('soft') ? 'M-21 -15L-9 -20.500M9 -20.500L21 -15' : has('grin') ? 'M-20 -19C-16 -23 -12 -23 -9 -20M9 -20C12 -23 16 -23 20 -19' : 'M-20 -17L-9 -19M9 -19L20 -17'));
   if (has('beard')) k.d('M-37 -4C-30 10 -16 8 -10 12C-4 8 4 8 10 12C16 8 30 10 37 -4C40 30 18 50 0 50S-40 30 -37 -4Z', hair, 7);
-  if (has('beard')) { g.strokeStyle = '#7d3b30'; g.stroke(new Path2D('M-7 21C-3 24 4 24 8 20')); }
+  if (has('beard')) mouth();
   if (has('tash')) k.d('M0 10C10 6 20 10 26 18C14 20 6 18 0 15C-6 18 -14 20 -26 18C-20 10 -10 6 0 10Z', hair, 2);
   if (has('short')) k.d('M-39 -18C-44 -72 44 -72 39 -18C32 -30 24 -36 10 -38C-8 -32 -28 -34 -39 -18Z', hair, 7);
   if (has('curly')) for (const [x, y] of [[-34, -26], [-28, -44], [-12, -54], [8, -56], [26, -46], [35, -28]]) k.e(x, y, 15, 15, hair, 5);

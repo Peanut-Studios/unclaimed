@@ -38,31 +38,33 @@ ok((await state()).left < 5000 && (await state()).coins > 0, 'a sweep with the m
 }
 
 // ------------------------------------------------ the whole night, by clicks, without waiting for things to fly
-await page.evaluate(() => { __pw.still(true); window.done = { sweep: 0, take: 0, move: 0, tie: 0, buy: 0, sniff: 0, point: 0, byRule: 0 }; });
+await page.evaluate(() => { __pw.still(true); window.done = { sweep: 0, take: 0, move: 0, tie: 0, buy: 0, sniff: 0, point: 0, note: 0, byRule: 0 }; });
 // Moves are real pointer and click events on whatever lies at that spot of the page; sent from inside the page, so a night takes seconds.
 const play = (until, max) => page.evaluate(([goal, ms]) => {
   const g = __pw.game; const t0 = performance.now(); const box = document.getElementById('stage').getBoundingClientRect(); let missed = null;
   const at = (type, x, y) => { const el = document.elementFromPoint(x + box.left, y + box.top) || document.body; el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x + box.left, clientY: y + box.top, button: 0, pointerId: 1 })); return el; };
   const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; };
   const press = (el) => { const [x, y] = mid(el); const hit = document.elementFromPoint(x + box.left, y + box.top); if (hit !== el && !el.contains(hit)) { missed = `${el.className || el.id} is covered by ${hit && (hit.id || hit.className)}`; return; } at('pointerdown', x, y); at('pointerup', x, y); hit.click(); };
-  const tab = (t) => { if (__pw.app.ui.tab !== t) press(document.querySelector(`[data-tab=${t}]`)); }; const q = (s) => document.querySelector(s); const place = (to) => (to === 'pile' ? [420, 560] : mid(q(to === 'desk' ? '#deskHead' : to === 'long' ? '#long p' : `[data-box="${to}"] .label`)));
+  const tab = (t) => { if (__pw.app.ui.tab !== t) press(document.querySelector(`[data-tab=${t}]`)); }; const q = (s) => document.querySelector(s); const place = (to) => (to === 'pile' ? [420, 560] : mid(q(to === 'desk' ? '#deskHead' : to === 'long' ? '#long .slots' : `[data-box="${to}"] .label`)));
   const held = (id) => { const t = q(`[data-thing="${id}"]`); t.scrollIntoView({ block: 'nearest' }); return t; };
   while (!missed && performance.now() - t0 < ms) {
     if (__pw.app.ui.claimOpen) { press(q('[data-act=closeClaim]')); if (goal === 'claim') return { done: true }; } if (g.left <= goal || g.longReady) return { done: true };
     const a = bot.next(g); if (done[a.act] !== undefined) done[a.act]++; const before = JSON.stringify([g.left, g.coins, g.desk, g.boxes]); tab(a.act === 'buy' ? 'stores' : 'desk');
     if (a.act === 'sweep') { at('pointermove', ...a.path[0]); at('pointerdown', ...a.path[0]); if (!g.hand) { at('pointerup', ...a.path[0]); bot.do(g, a); __pw.sync(); done.byRule++; } else { for (const p of a.path) at('pointermove', ...p); at('pointerup', ...a.path[a.path.length - 1]); } }
+    else if (a.act === 'note') { press(q(`#notes [data-i="${a.i}"]`)); if (g.errands.on !== a.i) missed = 'a click on a note does not take it'; }
     else if (a.act === 'buy') press(q(`[data-act=buy][data-id=${a.id}]`));
     else if (a.act === 'tie') { press(q(`[data-act=tie][data-i="${a.box}"]`)); if (goal === 'claim' && __pw.app.ui.claimOpen) return { done: true }; }
     else if (a.act === 'sniff') { press(held(a.id)); press(q('#dog')); bot.scent(g, a.id, g.dog.trip > 0 ? g.dog.id : undefined); }
     else if (a.act === 'move' || a.act === 'take') {
+      if (typeof a.to === 'number' && !q(`[data-box="${a.to}"]`)) at('pointermove', 420, 560); // spare boxes fold away: the first empty one shows when the pointer leaves the desk
       const from = a.act === 'take' ? [a.x, a.y] : mid(held(a.id));
       const input = __pw.app.input; const under = a.act === 'take' ? input.aim(...from) : null; const glow = under && under.tagged < 0 ? input.glow(...from) : null;
       if (glow && glow.id === a.id && a.to === 'desk') { at('pointermove', ...from); at('pointerdown', ...from); at('pointerup', ...from); done.glow = (done.glow || 0) + 1; }
       else if (under && under.id !== a.id) { g.take(a.id, a.x, a.y, a.to); __pw.sync(); done.byRule++; } // something lies half over it: a person would point beside the middle
-      else { const to = place(a.to); at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); at('pointermove', ...to); at('pointerup', ...to); }
+      else { at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); const to = place(a.to); at('pointermove', ...to); at('pointerup', ...to); }
     }
     if (g.up.tube && done.point < 12 && done.sweep % 9 === 8) { const n = g.shelves.map((_, k) => g.heap.items.filter((it) => it.kind === k && g.heap.exposed(it)).length); press(q(`[data-shelf="${n.indexOf(Math.max(...n))}"]`)); done.point++; }
-    if (!['wait', 'sniff'].includes(a.act) && before === JSON.stringify([g.left, g.coins, g.desk, g.boxes]) ) { window.idle = (window.idle || 0) + 1; if (window.idle > 60) missed = `nothing happened: ${JSON.stringify(a).slice(0, 160)}`; } else window.idle = 0;
+    if (!['wait', 'sniff', 'note'].includes(a.act) && before === JSON.stringify([g.left, g.coins, g.desk, g.boxes]) ) { window.idle = (window.idle || 0) + 1; if (window.idle > 60) missed = `nothing happened: ${JSON.stringify(a).slice(0, 160)}`; } else window.idle = 0;
     __pw.advance(a.time);
   }
   return { done: false, missed, left: g.left };

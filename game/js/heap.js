@@ -16,6 +16,7 @@ export const floorAt = (x, id = 0) => { const u = Math.min(1, Math.abs(x - CX) /
 
 export class Heap {
   constructor(seed = 1911) {
+    this.version = 0; // goes up whenever a thing leaves the pile or comes back
     this.items = []; this.cells = Array.from({ length: COLS * ROWS }, () => []); this.topZ = 0; this.left = 0;
     const rng = makeRng(seed); const sum = COMMON_WEIGHT.reduce((a, b) => a + b); const commons = TOTAL - TAGGED.length; let given = 0; const colors = Object.keys(COLORS);
     const plan = DECADES.map((_, d) => { const n = d === DECADES.length - 1 ? commons - given : Math.round(commons * COMMON_WEIGHT[d] / sum); given += n; return n; });
@@ -140,7 +141,7 @@ export class Heap {
   // Takes things out. Returns what tumbled: [{ it, x0, y0 }]. The caller animates it; the rules already have it settled.
   take(ids) {
     const queue = [];
-    for (const id of ids) { const it = this.items[id]; if (it.gone) continue; this.lift(it); it.gone = true; this.left--; this.wake(it, queue); }
+    for (const id of ids) { const it = this.items[id]; if (it.gone) continue; this.lift(it); it.gone = true; this.left--; this.version++; this.wake(it, queue); }
     return this.settle(queue);
   }
 
@@ -163,7 +164,7 @@ export class Heap {
 
   // Puts a thing back on the pile at a point; it falls to whatever is below.
   drop(id, x, y) {
-    const it = this.items[id]; it.x = Math.max(60, Math.min(800, x)); it.y = Math.max(230, Math.min(floorAt(it.x, id), y)); it.z = ++this.topZ; it.gone = false; this.left++;
+    const it = this.items[id]; it.x = Math.max(60, Math.min(800, x)); it.y = Math.max(230, Math.min(floorAt(it.x, id), y)); it.z = ++this.topZ; it.gone = false; this.left++; this.version++;
     while (!this.held(it)) it.y += 6;
     it.y = Math.min(it.y, floorAt(it.x, id)); this.place(it); return it;
   }
@@ -181,7 +182,7 @@ export class Heap {
 
   load(data) {
     const bin = atob(data.gone); if (bin.length !== Math.ceil(this.items.length / 8)) throw new Error('bad pile');
-    for (const it of this.items) if (bin.charCodeAt(it.id >> 3) & (1 << (it.id & 7))) { this.lift(it); it.gone = true; this.left--; }
+    for (const it of this.items) if (bin.charCodeAt(it.id >> 3) & (1 << (it.id & 7))) { this.lift(it); it.gone = true; this.left--; this.version++; }
     for (const [id, x, y] of data.moved || []) { const it = this.items[id]; if (!it || it.gone || !Number.isFinite(x + y)) continue; this.lift(it); it.x = x; it.y = y; it.z = ++this.topZ; this.place(it); }
   }
 }
