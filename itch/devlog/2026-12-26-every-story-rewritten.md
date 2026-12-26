@@ -11,8 +11,9 @@ You said the descriptions were bland and abstract, and that nothing told you the
 - **More room on the desk.** Spare empty boxes fold away until you need them.
 - **A wrong box names the odd one out** when one thing is to blame, and you can empty it with one click.
 - **A shorter last sweep.** Once everybody is home, one armful takes whatever you sweep over.
+- The people at the window have different clothes, and some of them different faces.
 - The last tools are cheaper, and the last levels of the tube shelve more.
 
 Your saved night carries on where you left it. People you already met keep their place in the book, with their new stories.
 
-Still open: the pile looks the same size for a long time, and the drawings have not changed yet.
+Still open: the pile looks the same size for a long time, and the things in it are still drawn the same way.
