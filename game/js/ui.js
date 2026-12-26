@@ -14,6 +14,9 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const PILES = [['y', 'Years'], ['c', 'Colour'], ['m', 'Sign'], ['i', 'Initials'], ['s', 'Station']];
 const QUESTION = { d: 'ten years', c: 'colours', m: 'signs', i: 'initials', s: 'stations' };
 
+const HINT_TIME = 30; // seconds of play
+const HINTS = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', '<b>Read the cards.</b> The words tell you where to look, the marks on the tag prove it. Drag what goes together into a box.', 'Everybody left <b>four things</b> in the same ten years. If nothing on their tags disagrees, <b>they are one person\'s</b>.'];
+
 export class UI {
   constructor(game) { this.game = game; this.tab = 'desk'; this.sel = null; this.icons = new Map(); this.year = 0; this.face = null; this.shownLeft = -1; this.res = 1.6; this.pileBy = 'y'; this.shut = new Set(); this.order = []; this.steady = false; }
 
@@ -150,13 +153,20 @@ export class UI {
   toast(text, bad) { const t = el('div', bad ? 'bad' : '', text); const root = $('toasts'); for (const old of [...root.children]) if (old.innerHTML === t.innerHTML) old.remove(); while (root.children.length > 1) root.firstChild.remove(); root.append(t); setTimeout(() => t.remove(), 3200); }
   float(text, x, y, cls = '') { const s = el('span', cls, text); s.style.left = `${x}px`; s.style.top = `${y}px`; const root = $('floats'); if (root.children.length > 8) root.firstChild.remove(); root.append(s); setTimeout(() => s.remove(), 900); }
 
-  // One line at the bottom until the player has done each thing once.
+  // One line at the bottom until the player has done each thing once. Only the first stays until it is done: the others go after HINT_TIME seconds of play and do not come back.
   hint() {
-    const g = this.game; const lines = ['Hold the mouse on any plain thing and sweep over more of <b>the same kind</b>. Let go to shelve them.', 'A <b>paper tag</b> means it belonged to somebody. Click a tagged thing to put it on the desk.', '<b>Read the cards.</b> The words tell you where to look, the marks on the tag prove it. Drag what goes together into a box.', 'Everybody left <b>four things</b> in the same ten years. If nothing on their tags disagrees, <b>they are one person\'s</b>.'];
-    let t = lines[g.step] || ''; if (g.step >= 1 && !Object.values(g.up).some(Boolean) && UPGRADES.some((u) => g.canBuy(u.id)) && this.tab !== 'stores') t = 'You have been paid. Open the <b>Stores</b> for bigger hands.'; if (!t && !this.quick && g.peopleDone > 1 && g.peopleDone < 8) t = 'Quicker: <b>double-click</b> a thing on the desk to send it to the box you used last.'; const { lights, strong } = g.errands; const left = (n) => `${n} more armful${n > 1 ? 's' : ''}`;
-    if (lights) t = `<b>Big lights</b> until ${lights} more ${lights > 1 ? 'tags are' : 'tag is'} out. Click a shining one to pull it out.`; else if (strong) t = `<b>Spare hands</b> for ${left(strong)}: every kind of thing, twice as many.`; else if (g.everybody && !g.longReady && !g.ended) t = '<b>Everybody is home.</b> Only the floor is left: sweep over anything, it all comes along.';
-    this.text($('hint'), t);
+    const g = this.game; if (this.hintsOf !== g) { this.hintsOf = g; this.hintTime = new Map(); }
+    const { lights, strong } = g.errands; const left = (n) => `${n} more armful${n > 1 ? 's' : ''}`; const tips = [];
+    if (g.everybody && !g.longReady && !g.ended) tips.push('<b>Everybody is home.</b> Only the floor is left: sweep over anything, it all comes along.');
+    if (g.step >= 1 && !Object.values(g.up).some(Boolean) && UPGRADES.some((u) => g.canBuy(u.id)) && this.tab !== 'stores') tips.push('You have been paid. Open the <b>Stores</b> for bigger hands.');
+    if (HINTS[g.step]) tips.push(HINTS[g.step]); else if (!this.quick && g.peopleDone > 1 && g.peopleDone < 8) tips.push('Quicker: <b>double-click</b> a thing on the desk to send it to the box you used last.');
+    this.hintNow = tips.find((t) => t === HINTS[0] || (this.hintTime.get(t) || 0) < HINT_TIME); let t = this.hintNow;
+    if (lights) t = `<b>Big lights</b> until ${lights} more ${lights > 1 ? 'tags are' : 'tag is'} out. Click a shining one to pull it out.`; else if (strong) t = `<b>Spare hands</b> for ${left(strong)}: every kind of thing, twice as many.`;
+    if (t !== this.hintNow) this.hintNow = null; // a favour counts down by itself and stays until it is used up
+    if (t) this.text($('hint'), t); $('hint').classList.toggle('gone', !t);
   }
+  // Called by the slow clock, so a hint is only used up while somebody is playing.
+  hintClock(dt) { if (!this.hintNow) return; const s = (this.hintTime.get(this.hintNow) || 0) + dt; this.hintTime.set(this.hintNow, s); if (s >= HINT_TIME && this.hintNow !== HINTS[0]) this.hint(); }
 
   // ---------------------------------------------------------------- notes from the town, pinned over the two posters
   notes(fresh) {

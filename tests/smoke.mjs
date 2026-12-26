@@ -37,6 +37,14 @@ ok((await state()).left < 5000 && (await state()).coins > 0, 'a sweep with the m
   await page.mouse.move(640, 26); await pause(900); const f = await page.evaluate(() => __pw.app.scene.frames); await pause(500); const f2 = await page.evaluate(() => __pw.app.scene.frames); ok(f2 === f, `no frames are drawn while nothing moves (${f2 - f})`);
 }
 
+{ // hints: the first waits for the player, the others go by themselves and stay away
+  const hint = await page.evaluate(async () => {
+    const { ui } = __pw.app; const real = __pw.game; const el = document.getElementById('hint'); const on = () => !!el.textContent && !el.classList.contains('gone'); const out = [];
+    const g = new __pw.Game(5); __pw.use(g); __pw.advance(60); out.push(on()); g.step = 3; ui.hint(); out.push(on() && /four things/.test(el.textContent)); __pw.advance(29); out.push(on()); __pw.advance(2); out.push(!on()); ui.showTab('book'); ui.hint(); ui.showTab('desk'); ui.hint(); out.push(!on()); __pw.use(real); return out;
+  });
+  ok(hint.every(Boolean), `the hint about four things goes after half a minute and stays away (${hint})`);
+}
+
 // ------------------------------------------------ the whole night, by clicks, without waiting for things to fly
 await page.evaluate(() => { __pw.still(true); window.done = { sweep: 0, take: 0, move: 0, tie: 0, buy: 0, sniff: 0, point: 0, note: 0, byRule: 0 }; });
 // Moves are real pointer and click events on whatever lies at that spot of the page; sent from inside the page, so a night takes seconds.

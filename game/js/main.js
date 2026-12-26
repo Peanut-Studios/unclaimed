@@ -99,7 +99,7 @@ document.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- clock: the rules only need a slow tick; drawing asks for its own frames
 let told = false; // whether it has been said that the tube moves on by itself
 let hidden = 0; let playing = false; let saved = false; let last = 0;
-function tick(dt) { if (!playing || (ui.modalOpen && !manual)) return; app.game.tick(dt); if (app.game.events.length) app.sync(); if (app.game.up.dog) ui.dog(); }
+function tick(dt) { if (!playing || (ui.modalOpen && !manual)) return; app.game.tick(dt); ui.hintClock(dt); if (app.game.events.length) app.sync(); if (app.game.up.dog) ui.dog(); }
 if (!manual) setInterval(() => { const now = performance.now(); const dt = Math.min(1, (now - last) / 1000); last = now; if (!document.hidden) tick(dt); }, 200);
 // Nothing runs while the page is out of sight. When it comes back, the tube catches up on what it would have shelved.
 function comeBack(seconds) {

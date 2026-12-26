@@ -1,6 +1,6 @@
 // Turns things.js drawings into cached sprites: colour, stitched sign, paper tag and a dark rim so that
 // things stay readable in a heap. Also draws the signs themselves and the owners' portraits.
-import { THINGS, COLORS, PLAIN, pen, mix, tagSpot } from './things.js';
+import { THINGS, COLORS, PLAIN, thingPen, mix, tagSpot } from './things.js';
 
 const INK = '#1e3038';
 const circle = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -38,30 +38,30 @@ export function drawSign(g, sign, x, y, size, color = INK) {
 export function paintThing(g, look) {
   const [, , , mx, my, ms, draw] = THINGS[look.key];
   const C = look.color ? COLORS[look.color] : PLAIN[(look.plain || 0) % PLAIN.length];
-  g.save(); draw(pen(g), C); g.restore();
+  g.save(); draw(thingPen(g), C); g.restore();
   if (look.sign) {
     const r = Math.max(14.5, ms * 0.66);
-    g.fillStyle = 'rgba(16,30,36,.45)'; circle(g, mx + 1.2, my + 1.5, r + 1); g.fillStyle = '#f6ecd2'; circle(g, mx, my, r);
+    g.fillStyle = 'rgba(16,30,36,.4)'; circle(g, mx + 1.4, my + 1.8, r + 1); g.save(); thingPen(g).e(mx, my, r, r, '#f6ecd2', 0); g.restore(); // a cloth patch, sewn on
     drawSign(g, look.sign, mx, my, r * 1.42);
   }
 }
 
 function paintTag(g, key) {
   const [x, y] = tagSpot(key);
-  g.save(); g.strokeStyle = '#f6ecd2'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 9, y + 6); g.quadraticCurveTo(x - 2, y - 8, x + 4, y - 2); g.stroke();
-  g.translate(x + 3, y - 2); g.rotate(0.5); g.fillStyle = '#c79a3c'; g.fill(new Path2D('M0 0L7 -8H30V8H7Z')); g.fillStyle = '#fff3cf'; g.fill(new Path2D('M0 -1.500L7 -9.500H29V6H7Z'));
-  g.fillStyle = '#c9402e'; circle(g, 8, -1.6, 2.3); g.strokeStyle = '#a3906a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(14, -4); g.lineTo(25, -4); g.moveTo(14, 1); g.lineTo(22, 1); g.stroke(); g.restore();
+  const k = thingPen(g); g.save(); k.l(`M${x - 9} ${y + 6}C${x - 5} ${y - 6} ${x} ${y - 7} ${x + 4} ${y - 2}`, '#f6ecd2', 2.6);
+  g.translate(x + 3, y - 2); g.rotate(0.5); k.d('M0 -1L7 -9.500C14 -10 22 -9 29 -9.500V7C22 7.500 14 6.500 7 7Z', '#fff3cf', 2);
+  g.fillStyle = '#c9402e'; circle(g, 8, -1.6, 2.4); k.l('M14 -4.500H25M14 0.800H22', '#8f7a52', 1.7); g.restore();
 }
 
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
 
 // A sprite is a square canvas holding a -64..64 unit box at `px` pixels per unit.
-export function makeSprite(look, px, rim = 2.6) {
+export function makeSprite(look, px, rim = 0.9) {
   const S = 128 * px; const a = canvas(S, S); const g = a.getContext('2d');
   g.setTransform(px, 0, 0, px, S / 2, S / 2);
   paintThing(g, look); if (look.tag) paintTag(g, look.key);
   if (!rim) return a;
-  const sil = canvas(S, S); const s = sil.getContext('2d'); s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#10262b'; s.fillRect(0, 0, S, S);
+  const sil = canvas(S, S); const s = sil.getContext('2d'); s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#191714'; s.fillRect(0, 0, S, S);
   const out = canvas(S, S); const o = out.getContext('2d');
   const d = rim * px; o.globalAlpha = 0.95;
   for (let i = 0; i < 8; i++) o.drawImage(sil, Math.cos(i * 0.785) * d, Math.sin(i * 0.785) * d);
@@ -84,7 +84,7 @@ const SKINS = { s1: '#f0c7a2', s2: '#e2ac82', s3: '#c98d62', s4: '#a56b45', s5: 
 const HAIR = { k: '#23262b', n: '#6b4229', g: '#c4622d', y: '#e3b75a', w: '#e9e4d6' };
 // face: tokens from owners-*.js, such as 's5 afro k specs'. 'soft' and 'grin' are moods; the clothes follow from the rest. Draws a bust in a 200 x 220 box.
 export function drawPortrait(g, face, colorName, sign) {
-  const T = new Set(face.split(' ')); const k = pen(g); const has = (x) => T.has(x);
+  const T = new Set(face.split(' ')); const k = thingPen(g, 0.04); const has = (x) => T.has(x);
   const skin = SKINS[[...T].find((x) => SKINS[x])] || SKINS.s2; const hair = HAIR[[...T].find((x) => HAIR[x])] || HAIR.n;
   const C = COLORS[colorName] || '#7f8f92'; const dark = mix(C, '#12262c', 0.45);
   g.save(); g.beginPath(); g.rect(0, 0, 200, 220); g.clip();

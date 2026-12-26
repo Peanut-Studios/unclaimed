@@ -50,6 +50,14 @@ section('the pile');
   ok(g.heap.items.filter((it) => it.tagged >= 0).length === 492, '492 of them are tagged');
   const open = g.heap.items.filter((it) => g.heap.exposed(it)); ok(open.length > 150 && open.length < 700, `a sensible number lie on top (${open.length})`);
   ok(open.filter((it) => it.decade <= 1).length > open.length * 0.9, 'the newest things are outside');
+  { // the pile must look smaller as it is cleared, and never leave a thing in mid-air
+    const p = new Game(2); const b = new Bot(); const area = () => { let n = 0; for (let y = 180; y < 720; y += 8) for (let x = 0; x < 870; x += 8) if (p.heap.topAt(x, y)) n++; return n; }; const all = area(); const at = {}; let twice = 0; let most = 0;
+    const take = p.heap.take.bind(p.heap); p.heap.take = (ids) => { const f = take(ids); if (new Set(f.map((m) => m.it)).size !== f.length) twice++; if (p.left > 1000) most = Math.max(most, f.length); return f; };
+    for (const n of [4000, 3000, 2000, 1000]) { while (p.left > n) b.step(p); at[n] = area() / all; }
+    ok(at[4000] < 0.8 && at[3000] < 0.63 && at[2000] < 0.5 && at[1000] < 0.38, `the pile shrinks: ${Object.entries(at).map(([n, a]) => `${Math.round(a * 100)}% of its size with ${n} left`).join(', ')}`);
+    ok(!twice && most < 90, `a slide is shown once per thing and stays small (${most} at most)`); ok(p.heap.items.every((t) => t.gone || p.heap.held(t)), 'nothing is left hanging');
+    const q = Game.fromJSON(JSON.parse(JSON.stringify(p.toJSON()))); ok(q.left === p.left && q.heap.items.every((t) => t.gone || q.heap.held(t)), 'nor after a reload');
+  }
   const deep = g.heap.items.find((it) => it.decade === 11 && it.kind >= 0); ok(!g.startSweep(deep.id), 'a buried thing cannot be picked up');
   const deepTag = g.heap.items.find((it) => it.decade === 11 && it.tagged >= 0); ok(!g.take(deepTag.id, deepTag.x, deepTag.y), 'nor can a buried tag, without the lamp');
   // What you can point at you can pick up, even when most of it is covered.
