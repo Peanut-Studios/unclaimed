@@ -6,7 +6,7 @@
 import { KINDS, TOTAL } from './data.js';
 import { Sprites, drawSign, canvas } from './art.js';
 import { pen, mix, COLORS } from './things.js';
-import { UNIT, CX, BASE, floorAt, mound } from './heap.js';
+import { UNIT, CX, floorAt } from './heap.js';
 
 const W = 1280; const H = 720; const SPR = UNIT * 1.35; const DEEP = 20;
 export const SHELF = (k) => ({ x: 28 + k * 67, y: 72, w: 62, h: 95 });
@@ -35,12 +35,7 @@ export class Scene {
     g.fillStyle = '#1b4e47'; for (let x = 0; x < W; x += 52) g.fillRect(x, 0, 25, 560); // striped paper
     g.fillStyle = '#0f3331'; g.fillRect(0, 468, W, 92); g.fillStyle = '#c1923a'; g.fillRect(0, 464, W, 4);
     g.fillStyle = '#0c2a29'; for (let x = 12; x < W; x += 86) { g.beginPath(); g.roundRect(x, 482, 70, 64, 4); g.fill(); }
-    // Where the pile stood at ten: clean wallpaper behind it, and the clerk's chalk line, so that everyone can see how far it has come down.
-    const [mw, mh] = mound(TOTAL); const edge = (n = 1) => { const p = new Path2D(); for (let u = -1; u <= 1.001; u += 0.04) { const x = CX + u * (mw + 14) * n; const y = BASE - (mh + 16) * n * (1 - Math.min(1, Math.abs(u)) ** 1.7) + Math.sin(u * 23) * 3; if (u === -1) p.moveTo(x, y); else p.lineTo(x, y); } return p; };
-    const clean = edge(); g.save(); g.beginPath(); g.rect(0, 200, 862, 356); g.clip(); g.fillStyle = 'rgba(190,232,206,.075)'; g.fill(clean); g.restore();
     this.paintWindow(g, k, d);
-    g.save(); g.beginPath(); g.rect(0, 200, 862, 356); g.clip(); g.setLineDash([9, 6]); g.lineWidth = 2.2; g.lineCap = 'round'; g.strokeStyle = 'rgba(244,236,214,.5)'; g.stroke(clean); g.restore();
-    g.save(); g.translate(612, 300); g.rotate(0.62); g.fillStyle = 'rgba(244,236,214,.62)'; g.font = '15px "Hammersmith One"'; g.textAlign = 'center'; g.fillText('10 pm', 0, 0); g.restore();
     this.poster(g, 62, 238, 'THE NIGHT', 'TRAIN', '#c9402e', (p) => { p.fillStyle = '#f4d27a'; p.beginPath(); p.arc(84, 40, 17, 0, 7); p.fill(); p.fillStyle = '#12303a'; p.fill(new Path2D('M0 96L52 62L120 88V150H0Z')); p.fillStyle = '#e8dcb8'; p.fill(new Path2D('M8 132L74 96L112 104V122L40 150H8Z')); p.fillStyle = '#f7c548'; for (let i = 0; i < 4; i++) p.fillRect(44 + i * 16, 118 - i * 5, 8, 7); });
     this.poster(g, 672, 238, 'PICKLE', 'SANDS', '#2f9f97', (p) => { p.fillStyle = '#f2b84b'; p.fillRect(0, 100, 120, 50); p.fillStyle = '#3f7cc0'; p.fillRect(0, 74, 120, 30); p.fillStyle = '#f4e8ca'; p.beginPath(); p.arc(30, 40, 13, 0, 7); p.fill(); p.fillStyle = '#c9402e'; p.fill(new Path2D('M52 120C54 84 102 84 104 120C92 112 64 112 52 120Z')); p.fillRect(77, 96, 3, 46); });
     // floor: tiles in perspective, with a pool of lamplight
