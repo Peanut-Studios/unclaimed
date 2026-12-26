@@ -94,7 +94,7 @@ export class UI {
     }
     if (!parts.length) parts.push(el('p', 'none', g.everybody ? `Everybody has their things back. ${g.left > PASSENGER.things.length ? 'Only the floor is left.' : 'The floor is clear.'}` : 'Click a tagged thing in the pile and it lands here. There is always room.')); $('desk').replaceChildren(...parts); this.arrows();
   }
-  settle() { this.steady = false; const was = this.boxesOpen ? this.boxesOpen.size : 0; if (this.openBoxes().size !== was) this.deskTab(); else if (this.order.length !== this.game.desk.length) this.piles(); }
+  settle() { this.steady = false; const was = String([...(this.boxesOpen || [])]); if (String([...this.openBoxes()]) !== was) this.deskTab(); else if (this.order.length !== this.game.desk.length) this.piles(); }
   pileName(v) { const e = el('span', 'name'); if (!v) e.textContent = 'not shown'; else if (this.pileBy === 'c') { const c = el('i', 'sw'); c.style.background = COLORS[v]; e.append(c, v); } else if (this.pileBy === 'm') e.append(this.signIcon(v), SIGN_NAMES[v]); else e.textContent = v; return e; }
   // Scrolls the desk so that a thing can be seen.
   reveal(id) { const t = $('desk').querySelector(`[data-thing="${id}"]`); if (t && this.tab === 'desk') t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }

@@ -61,7 +61,7 @@ app.sync = () => {
   if (S.claim) ui.claim(S.claim); if (S.all) ui.after = () => ui.banner('Everybody is home', 'Only the floor is left. Sweep over anything: it all comes along now.'); if (S.notes) ui.notes(S.notes === 'new');
   if (S.desk) ui.deskTab(); if (S.shelves) ui.shelves(); ui.top(); if (ui.tab === 'stores') ui.stores(); ui.hint();
   if (input.hover && input.hover.gone) { input.hover = null; ui.hideCard(); }
-  if (S.shake !== undefined) { const b = $('boxes').children[S.shake]; if (b) b.classList.add('shake'); }
+  if (S.shake !== undefined) { const b = document.querySelector(`[data-box="${S.shake}"]`); if (b) b.classList.add('shake'); }
   if (S.show !== undefined) ui.reveal(S.show);
   if (S.flyTo && ui.tab === 'desk') for (const { it, from } of S.flyTo) { const t = document.querySelector(`[data-thing="${it.id}"]`); if (t) { t.style.visibility = 'hidden'; const to = centre(t); scene.fly(it, { from, to: [to[0], Math.min(705, to[1])], dur: 0.3, arc: 50, grow: 1, done: () => { t.style.visibility = ''; } }); } }
   if (S.save && saver.getGame) saver.save(); scene.wake();

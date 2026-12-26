@@ -56,11 +56,12 @@ const play = (until, max) => page.evaluate(([goal, ms]) => {
     else if (a.act === 'tie') { press(q(`[data-act=tie][data-i="${a.box}"]`)); if (goal === 'claim' && __pw.app.ui.claimOpen) return { done: true }; }
     else if (a.act === 'sniff') { press(held(a.id)); press(q('#dog')); bot.scent(g, a.id, g.dog.trip > 0 ? g.dog.id : undefined); }
     else if (a.act === 'move' || a.act === 'take') {
+      if (typeof a.to === 'number' && !q(`[data-box="${a.to}"]`)) at('pointermove', 420, 560); // spare boxes fold away: the first empty one shows when the pointer leaves the desk
       const from = a.act === 'take' ? [a.x, a.y] : mid(held(a.id));
       const input = __pw.app.input; const under = a.act === 'take' ? input.aim(...from) : null; const glow = under && under.tagged < 0 ? input.glow(...from) : null;
       if (glow && glow.id === a.id && a.to === 'desk') { at('pointermove', ...from); at('pointerdown', ...from); at('pointerup', ...from); done.glow = (done.glow || 0) + 1; }
       else if (under && under.id !== a.id) { g.take(a.id, a.x, a.y, a.to); __pw.sync(); done.byRule++; } // something lies half over it: a person would point beside the middle
-      else { const to = place(a.to); at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); at('pointermove', ...to); at('pointerup', ...to); }
+      else { at('pointermove', ...from); at('pointerdown', ...from); at('pointermove', from[0] + 9, from[1]); const to = place(a.to); at('pointermove', ...to); at('pointerup', ...to); }
     }
     if (g.up.tube && done.point < 12 && done.sweep % 9 === 8) { const n = g.shelves.map((_, k) => g.heap.items.filter((it) => it.kind === k && g.heap.exposed(it)).length); press(q(`[data-shelf="${n.indexOf(Math.max(...n))}"]`)); done.point++; }
     if (!['wait', 'sniff', 'note'].includes(a.act) && before === JSON.stringify([g.left, g.coins, g.desk, g.boxes]) ) { window.idle = (window.idle || 0) + 1; if (window.idle > 60) missed = `nothing happened: ${JSON.stringify(a).slice(0, 160)}`; } else window.idle = 0;
