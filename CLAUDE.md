@@ -13,8 +13,9 @@ This repo is one small game made from the studio web template (`MiBingy/web-game
 - Keep the rules pure and runnable in Node (everything listed under Rules in `docs/ARCHITECTURE.md`: no DOM). Drawing lives in `scene.js`, the page in `index.html` and `main.js`. Split `main.js` (for example a `ui.js`) once it grows past ~300 lines.
 - `window.__pw` exposes the game for the browser smoke test. Keep it working.
 
-## Look (this game: a night-time railway poster, NOT pixel art; z asked for a distinct style per game)
-- Deep green, brass and lamplight. Flat shapes, chunky silhouettes, no gradients as decoration. Everything is drawn in code (`things.js`, `art.js`, `scene.js`): look at `node tools/sheet.mjs things` after changing a drawing.
+## Look (this game: things in ink and paint in a night-time railway office, NOT pixel art; z asked for a distinct style per game)
+- Deep green, brass and lamplight. The room is a flat railway poster. The lost things and the people are ink and paint (z picked it out of six styles on 2026-12-26): a wavering pen line, paint that pools, and signs of use on every thing (seams, patches, chips, stickers). `hand.js` is that pen: draw things only through it (`thingPen`), with chunky silhouettes that read at 45 pixels.
+- Everything is drawn in code (`things.js`, `art.js`, `scene.js`). Look at `node tools/sheet.mjs things` after changing a drawing. Never tell players that a person drew it.
 - Fonts: Hammersmith One (headings, buttons, numbers), Cabin (text).
 - The interface is crisp HTML and CSS on a fixed 1280x720 stage that is scaled to the window. Keep the top right corner free: itch.io puts its own buttons there.
 - Runs light: nothing is drawn while nothing moves. Never add a permanent animation loop. `node tools/cpu_check.mjs` measures it.

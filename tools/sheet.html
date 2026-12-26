@@ -7,8 +7,8 @@ if (q.get('w') === 'people') {
   all.forEach((p, i) => { g.save(); g.translate((i % 15) * 100, Math.floor(i / 15) * 122); g.scale(.48, .48); drawPortrait(g, p.face, p.color, p.sign); g.restore(); g.fillStyle = '#fff'; g.fillText(p.name, (i % 15) * 100 + 2, Math.floor(i / 15) * 122 + 116); });
 } else {
   const keys = Object.keys(THINGS); const signs = ['anchor','bee','star','leaf','wave','cat','fish','moon','bell','feather','crown','snow','hare','sun','acorn','key','heart','rose','thistle','lantern']; const cs = Object.keys(COLORS);
-  const N = 15; const from = +q.get('from') || 0; const S = 104; c.width = N * S; c.height = Math.ceil((keys.length - from) / N) * (S + 12); 
-  keys.slice(from).forEach((k, i) => { const x = (i % N) * S; const y = Math.floor(i / N) * (S + 12); g.drawImage(makeSprite({ key: k, color: i % 5 ? cs[i % 8] : null, sign: i % 3 ? signs[i % 20] : null, tag: i % 4 === 1, plain: i }, .8), x, y); g.fillStyle = '#fff'; g.fillText(k, x + 4, y + S + 6); });
+  const N = +q.get("n") || 15; const from = +q.get('from') || 0; const S = +q.get("s") || 104; c.width = N * S; c.height = Math.ceil((keys.length - from) / N) * (S + 12); 
+  keys.slice(from).forEach((k, i) => { const x = (i % N) * S; const y = Math.floor(i / N) * (S + 12); g.drawImage(makeSprite({ key: k, color: i % 5 ? cs[i % 8] : null, sign: i % 3 ? signs[i % 20] : null, tag: i % 4 === 1, plain: i }, S / 130), x, y); g.fillStyle = '#fff'; g.fillText(k, x + 4, y + S + 6); });
 }
 document.body.dataset.ready = '1';
 </script>

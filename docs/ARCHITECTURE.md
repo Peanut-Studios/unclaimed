@@ -1,7 +1,7 @@
 # Architecture
 
 Rules (no DOM, run in Node): `owners-a/b/c.js` people and stories, `things.js` drawings and their sizes, `marks.js` who shows which mark, `data.js` numbers, `heap.js` the pile, `logic.js` the game, `errands.js` the notes from the town, `bot.js` the players for tests, `rng.js`.
-Page: `art.js` sprites and portraits, `scene.js` canvases, `ui.js` HTML, `input.js` pointer, `audio.js`, `save.js`, `main.js` wiring.
+Page: `art.js` sprites and portraits, `hand.js` the ink and paint pen both use (`things.js` hands it out as `thingPen`), `scene.js` canvases, `ui.js` HTML, `input.js` pointer, `audio.js`, `save.js`, `main.js` wiring.
 
 ## Rules
 - `Game(seed)`: methods `startSweep(id)`, `sweep(x, y)`, `endSweep()`, `take(id, x, y, to)`, `move(id, to, x, y)`, `tie(box)`, `buy(id)`, `point(kind)`, `sniff(id)`, `finish()`, `tick(dt)`. `to` is `'desk'`, `'pile'`, `'long'` or a box number.
