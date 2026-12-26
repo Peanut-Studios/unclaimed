@@ -148,6 +148,12 @@ export class Scene {
     this.used(x, y, r + 22); g.drawImage(this.pool, x - r, y - r, r * 2, r * 2); for (const it of things) { this.used(it.x, it.y, 22); g.drawImage(this.glow, it.x - 19, it.y - 19, 38, 38); if (it.look.sign) g.drawImage(this.mark13(it.look.sign), it.x - 9, it.y - 9, 18, 18); }
   }
 
+  // The big lights: the room goes dark and every tag that can be had shines through whatever lies on top of it.
+  drawLights(g, things) {
+    this.used(0, 205, 4); this.used(858, 716, 4); g.fillStyle = 'rgba(5,16,20,.5)'; g.fillRect(0, 204, 861, 516); this.drawLamp(g, 430, 500, 0, []);
+    for (const it of things) { this.used(it.x, it.y, 30); g.drawImage(this.glow, it.x - 28, it.y - 28, 56, 56); if (it.look.sign) g.drawImage(this.mark13(it.look.sign), it.x - 11, it.y - 11, 22, 22); }
+  }
+
   ring(g, it) { this.used(it.x, it.y, 70); g.save(); g.translate(it.x, it.y); g.rotate(it.rot); g.strokeStyle = '#ffe08a'; g.lineWidth = 2.5; g.setLineDash([7, 5]); g.beginPath(); g.roundRect(-it.hw - 5, -it.hh - 5, it.hw * 2 + 10, it.hh * 2 + 10, 12); g.stroke(); g.restore(); }
 
   // For tests: finish everything in the air and paint once.

@@ -82,9 +82,9 @@ export class Bot {
   sweep(g) {
     // Looks at a handful of starting points and takes the richest path: nearest thing of the same kind, again and again.
     const seen = g.heap.items.filter((it) => it.kind >= 0 && g.heap.exposed(it)); if (!seen.length) return null;
-    const cap = g.cap; const want = this.smart && g.errands.active ? g.errands.active.kind : -1; const reach = g.val('reach'); let best = null; const by = KINDS.map((_, k) => seen.filter((s) => s.kind === k));
+    const cap = g.cap; const want = this.smart && g.errands.active ? g.errands.active.kind : -1; const reach = g.arm; let best = null; const by = KINDS.map((_, k) => seen.filter((s) => s.kind === k));
     for (let i = 0; i < 6; i++) {
-      const from = want >= 0 && by[want].length ? by[want] : seen; const s = from[(g.stats.armfuls * 31 + i * 17) % from.length]; const pool = by[s.kind].filter((o) => o !== s); const path = [s]; let len = 0;
+      const from = want >= 0 && by[want].length ? by[want] : seen; const s = from[(g.stats.armfuls * 31 + i * 17) % from.length]; const pool = (g.kindsAtOnce >= KINDS.length ? seen : by[s.kind]).filter((o) => o !== s); const path = [s]; let len = 0;
       while (path.length < cap && pool.length) { const p = path[path.length - 1]; pool.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)); const n = pool.shift(); const d = Math.hypot(n.x - p.x, n.y - p.y); if (d > 260) break; len += Math.max(0, d - reach); path.push(n); }
       const time = PACE.sweep + len * PACE.travel + path.length * PACE.perThing; const score = path.length * (path.length >= cap ? g.val('neat') : 1) / time; if (!best || score > best.score) best = { act: 'sweep', path: path.map((o) => [o.x, o.y]), id: s.id, time, score };
     }

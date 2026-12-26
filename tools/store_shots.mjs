@@ -19,9 +19,9 @@ const shot = async (name) => { await page.waitForTimeout(700); if (await page.is
 const at = async (sel) => { const b = await page.locator(sel).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); };
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 
-await night('g.peopleDone >= 12 && g.errands.on < 0 && g.errands.notes.length && g.desk.length > 7'); await at('#desk .thing'); await shot('1-read-the-things');
-await night('g.peopleDone >= 24 && g.boxes.some((b) => b.things.length === 4)'); await page.mouse.move(700, 26); await page.click('[data-act=tie]'); await shot('2-somebody-comes'); await page.click('[data-act=closeClaim]');
-await night('g.peopleDone >= 30 && g.errands.on >= 0 && g.errands.got > 5'); { const path = await page.evaluate(async () => { const { Bot } = await import('./js/bot.js'); return new Bot().sweep(__pw.game).path; }); await page.mouse.move(...path[0]); await page.mouse.down(); for (const p of path) await page.mouse.move(...p, { steps: 3 }); await shot('3-notes-on-the-wall'); await page.mouse.up(); }
-await night('g.peopleDone >= 60 && g.left < 3600 && g.up.lamp > 2 && !g.errands.lights'); await page.mouse.move(430, 560); await shot('4-lamplight');
-await page.evaluate(() => { const { ui } = __pw.app; ui.year = 3; ui.face = null; ui.showTab('book'); }); await page.mouse.move(700, 26); await shot('5-the-book');
+await night('g.peopleDone >= 12 && g.errands.on < 0 && g.errands.notes.length && !g.errands.lights && g.desk.length > 7'); await at('#desk .thing'); await shot('1-read-the-things');
+await night('g.peopleDone >= 24 && !g.errands.lights && g.boxes.some((b) => b.things.length === 4)'); await page.mouse.move(700, 26); await page.click('[data-act=tie]'); await shot('2-somebody-comes'); await page.click('[data-act=closeClaim]');
+await night('g.peopleDone >= 30 && g.errands.on >= 0 && !g.errands.lights && g.errands.active.got > 5'); { const path = await page.evaluate(async () => { const { Bot } = await import('./js/bot.js'); return new Bot().sweep(__pw.game).path; }); await page.mouse.move(...path[0]); await page.mouse.down(); for (const p of path) await page.mouse.move(...p, { steps: 3 }); await shot('3-notes-on-the-wall'); await page.mouse.up(); }
+await night('g.peopleDone >= 60 && g.errands.lights > 5'); await page.mouse.move(430, 560); await shot('4-big-lights');
+await night('g.peopleDone >= 64 && !g.errands.lights'); await page.evaluate(() => { const { ui } = __pw.app; ui.year = 3; ui.face = null; ui.showTab('book'); }); await page.mouse.move(700, 26); await shot('5-the-book');
 await browser.close(); server.close(); console.log(fs.readdirSync(dir).map((f) => `${f} ${Math.round(fs.statSync(`${dir}/${f}`).size / 1024)} KB`).join('\n'));

@@ -1,20 +1,21 @@
 // Notes from the town: somebody is short of one kind of thing. Two hang on the wall, the player picks one. Pure rules, no DOM.
-// Only what the player's own hands shelve counts, so a note says what to sweep next and pays for it with a boost.
-import { KINDS } from './data.js';
+// A note says what to sweep next and pays for it with a boost.
+import { KINDS, UPGRADES } from './data.js';
 
 export const ERRANDS = {
   after: 2, // people who came before the first notes
   armfuls: 2, // about how many full armfuls a note asks for
   least: 8, // things of a kind that must be left for a note to ask for it
-  lights: 25, // seconds the big lights stay on
-  strong: 6, // armfuls that hold twice as much
+  tags: 16, // tagged things that the big lights last for. Never seconds: nobody should lose a reward by reading
+  boost: 8, // armfuls that spare hands last
+  pay: 2, // times that a paid note pays its things again
 };
 
 // What a note gives when it is done.
 export const GIFTS = {
-  pay: { name: 'Double pay', line: 'every one of them pays again' },
-  lights: { name: 'Big lights', line: `every buried tag of these years glows for ${ERRANDS.lights} s` },
-  strong: { name: 'Spare hands', line: `your next ${ERRANDS.strong} armfuls hold twice as much` },
+  pay: { name: 'Triple pay', line: 'every one of them pays three times' },
+  lights: { name: 'Big lights', line: `the room goes dark and every tag of these years shines, until ${ERRANDS.tags} are out` },
+  strong: { name: 'Spare hands', line: `your next ${ERRANDS.boost} armfuls take every kind of thing and hold twice as much` },
 };
 
 // Who asks, by kind (the order of KINDS), and what they say.
@@ -34,37 +35,44 @@ export const ASKS = [
 ];
 
 export class Errands {
-  constructor(game) { this.game = game; this.notes = []; this.on = -1; this.got = 0; this.pay = 0; this.lights = 0; this.strong = 0; this.done = 0; }
+  constructor(game) { this.game = game; this.notes = []; this.on = -1; this.lights = 0; this.strong = 0; this.done = 0; }
 
   get active() { return this.notes[this.on] || null; }
   left(kind) { return this.game.shelfTotal[kind] - this.game.shelves[kind]; }
 
-  // Hangs up two notes when the wall is empty: two different kinds that lie on top, two different gifts.
+  // Hangs up two notes when the wall is empty: two kinds of which plenty lie on top, two different gifts.
+  // Once everybody is home nobody asks any more: the floor is all that is left.
   offer() {
-    const g = this.game; if (this.notes.length || g.peopleDone < ERRANDS.after || g.ended) return;
+    const g = this.game; if (g.everybody || g.ended) { if (this.notes.length) g.emit('notes', { gone: true }); this.notes = []; this.on = -1; this.lights = 0; this.strong = 0; return; } if (this.notes.length || g.peopleDone < ERRANDS.after) return;
     const open = KINDS.map(() => 0); for (const it of g.heap.items) if (it.kind >= 0 && !it.gone && g.heap.exposed(it)) open[it.kind]++;
-    const kinds = g.rng.pickDistinct(KINDS.map((_, k) => k).filter((k) => k !== this.lastKind && open[k] > 0 && this.left(k) >= ERRANDS.least), 2); if (kinds.length < 2) return;
-    const lit = g.heap.items.some((it) => it.tagged >= 0 && !it.gone && g.lit(it)); const gifts = g.rng.pickDistinct(Object.keys(GIFTS).filter((k) => k !== 'lights' || lit), 2);
-    this.notes = kinds.map((kind, i) => ({ kind, ask: g.rng.int(0, ASKS[kind].length - 1), need: Math.min(this.left(kind), g.val('hands') * ERRANDS.armfuls), gift: gifts[i] })); this.on = -1; g.emit('notes');
+    const plenty = KINDS.map((_, k) => k).filter((k) => k !== this.lastKind && open[k] > 0 && this.left(k) >= ERRANDS.least).sort((a, b) => open[b] - open[a]).slice(0, 5); if (plenty.length < 2) return;
+    const lit = g.heap.items.some((it) => it.tagged >= 0 && !it.gone && g.lit(it)); const poor = UPGRADES.some((u) => g.up[u.id] < u.max); const gifts = g.rng.pickDistinct(Object.keys(GIFTS).filter((k) => (k !== 'lights' || lit) && (k !== 'pay' || poor)), 2); if (gifts.length < 2) return;
+    this.notes = g.rng.pickDistinct(plenty, 2).map((kind, i) => ({ kind, ask: g.rng.int(0, ASKS[kind].length - 1), need: Math.min(this.left(kind), g.val('hands') * ERRANDS.armfuls), gift: gifts[i], got: 0, pay: 0 })); this.on = -1; g.emit('notes');
   }
 
-  accept(i) { if (this.on >= 0 || !this.notes[i]) return false; this.on = i; this.got = 0; this.pay = 0; this.game.emit('noteTaken', { i }); return true; }
+  // Takes a note, or changes over to the other one. Each keeps its own count.
+  accept(i) { if (this.on === i || !this.notes[i]) return false; this.on = i; this.game.emit('noteTaken', { i }); return true; }
 
-  // Called when things reach the shelves. A note is also done when nothing of its kind is left, so it can never get stuck.
-  shelved(ids, pay, how) {
-    const n = this.active; if (!n) return; const mine = how === 'hand' ? ids.filter((id) => this.game.item(id).kind === n.kind).length : 0;
-    if (mine) { this.got = Math.min(n.need, this.got + mine); this.pay += pay * (mine / ids.length); this.game.emit('noteMore', { got: this.got, need: n.need }); }
-    if (this.got < n.need && this.left(n.kind) > 0) return;
-    let coins = 0; if (n.gift === 'pay') { coins = Math.round(this.pay); this.game.pay(coins); } if (n.gift === 'lights') this.lights = ERRANDS.lights; if (n.gift === 'strong') this.strong = ERRANDS.strong;
+  // Called when things reach the shelves, by hand or by tube. A note is also done when nothing of its kind is left, so it can never get stuck.
+  shelved(ids, pay) {
+    const n = this.active; if (!n) return; const mine = ids.filter((id) => this.game.item(id).kind === n.kind).length;
+    if (mine) { n.got = Math.min(n.need, n.got + mine); n.pay += pay * (mine / ids.length); this.game.emit('noteMore', { n: mine }); }
+    if (n.got < n.need && this.left(n.kind) > 0) return;
+    let coins = 0; if (n.gift === 'pay') { coins = Math.round(n.pay * ERRANDS.pay); this.game.pay(coins); } if (n.gift === 'lights') this.lights = ERRANDS.tags; if (n.gift === 'strong') this.strong = ERRANDS.boost;
     this.done++; this.lastKind = n.kind; this.notes = []; this.on = -1; this.game.emit('noteDone', { note: n, coins });
   }
 
-  tick(dt) { if (this.lights > 0) { this.lights = Math.max(0, this.lights - dt); if (!this.lights) this.game.emit('lightsOut'); } }
+  // An armful has been put away.
+  armful() { if (this.strong > 0 && !--this.strong) this.game.emit('boostOver', { gift: 'strong' }); }
 
-  toJSON() { return { notes: this.notes, on: this.on, got: this.got, pay: Math.round(this.pay), lights: Math.round(this.lights), strong: this.strong, done: this.done }; }
+  // A tagged thing has come out of the pile. The big lights also go off when nothing is left for them to show.
+  tagOut() { if (this.lights > 0 && (!--this.lights || !this.game.heap.items.some((it) => it.tagged >= 0 && !it.gone && this.game.lit(it)))) { this.lights = 0; this.game.emit('boostOver', { gift: 'lights' }); } }
+
+  toJSON() { return { notes: this.notes.map((n) => ({ ...n, pay: Math.round(n.pay) })), on: this.on, lights: this.lights, strong: this.strong, done: this.done }; }
   load(d) {
     if (!d || typeof d !== 'object') return; const num = (x, max) => Math.max(0, Math.min(max, Math.floor(Number(x)) || 0));
-    const notes = (Array.isArray(d.notes) ? d.notes : []).filter((n) => n && KINDS[n.kind] && GIFTS[n.gift] && n.need > 0).map((n) => ({ kind: n.kind, gift: n.gift, need: num(n.need, 1e4), ask: num(n.ask, ASKS[n.kind].length - 1) }));
-    this.done = num(d.done, 1e6); this.lights = num(d.lights, ERRANDS.lights); this.strong = num(d.strong, ERRANDS.strong); if (notes.length !== 2) return; this.notes = notes; this.on = d.on === 0 || d.on === 1 ? d.on : -1; const n = this.active; if (n && this.left(n.kind) > 0) { this.got = num(d.got, n.need - 1); this.pay = num(d.pay, 1e12); } else if (n) { this.notes = []; this.on = -1; }
+    this.done = num(d.done, 1e6); this.lights = num(d.lights, ERRANDS.tags); this.strong = num(d.strong, ERRANDS.boost);
+    const notes = (Array.isArray(d.notes) ? d.notes : []).filter((n) => n && KINDS[n.kind] && GIFTS[n.gift] && n.need > 0 && this.left(n.kind) > 0).map((n) => ({ kind: n.kind, gift: n.gift, need: num(n.need, 1e4), ask: num(n.ask, ASKS[n.kind].length - 1), got: num(n.got, n.need - 1), pay: num(n.pay, 1e12) }));
+    if (notes.length === 2) { this.notes = notes; this.on = d.on === 0 || d.on === 1 ? d.on : -1; }
   }
 }

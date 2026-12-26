@@ -35,12 +35,12 @@ const on = {
   tube(e) { audio.play('tube', 0.5); e.ids.forEach((id, i) => { const it = app.game.item(id); scene.mark(it, ...e.from[i]); scene.fly(it, { from: e.from[i], to: [shelfAt(it.kind)[0], 82], wait: i * 0.02, dur: 0.4, arc: 20, spin: 3, grow: 0.4, done: () => scene.shelveShown(it.kind, 1) }); }); },
   shelfUp(e, S) { S.shelves = true; if (app.game.shelves[e.kind] === app.game.shelfTotal[e.kind]) return; audio.play('shelfUp', 0.6); ui.toast(`${KINDS[e.kind].name} now pay ${e.level * 20}% more`); },
   took(e, S) { const it = app.game.item(e.id); scene.mark(it); audio.play('paper'); S.desk = true; ui.fresh = e.id; if (e.how === 'hand' && !input.skipFly && ui.tab !== 'desk') ui.showTab('desk'); if (e.how !== 'hand' || !input.skipFly) (S.flyTo = S.flyTo || []).push({ it, from: e.how === 'dog' ? [60, 540] : [it.x, it.y] }); const i = e.how === 'sweep' ? null : app.game.thing(e.id).owner === PASSENGER_ID ? -1 : it.decade; if (i !== null) ui.shut.delete(i); },
-  moved(e, S) { if (typeof e.to === 'number') input.box = e.to; audio.play('place', 0.8); ui.fresh = e.id; S.desk = true; },
+  moved(e, S) { ui.oddOne = null; if (typeof e.to === 'number') input.box = e.to; audio.play('place', 0.8); ui.fresh = e.id; S.desk = true; },
   putBack(e, S) { audio.play('back', 0.8); scene.mark(app.game.item(e.id)); S.desk = true; },
   refused(e) { audio.play('no'); ui.toast(REFUSED[e.why], true); },
   boxReady() { audio.play('ready', 0.8); },
-  tangled(e, S) { audio.play('tangled'); S.desk = true; S.shake = e.box; ui.toast(`${ui.clashText(e.clash)}${e.lost ? ' No first-try bonus for them now.' : ''}`, true); },
-  claimed(e, S) { audio.play('claim'); S.claim = e; S.desk = true; S.shelves = true; S.save = true; if (ui.tab === 'book') ui.book(); },
+  tangled(e, S) { audio.play('tangled'); S.desk = true; S.shake = e.box; ui.oddOne = e.odd; ui.toast(`${ui.clashText(e.clash)}${e.odd >= 0 ? ` The ${app.game.thing(e.odd).name.toLowerCase()} is the odd one out.` : ''}${e.lost ? ' Whoever owns two or more of these pays no first-try bonus now.' : ''}`, true); },
+  claimed(e, S) { audio.play('claim'); S.claim = e; S.desk = true; S.shelves = true; S.save = true; if (ui.tab === 'book') ui.book(); if (e.everybody) S.all = true; },
   // The bonus stands on the last person's card; the banner waits until that card is closed.
   decade(e, S) { audio.play('decade', 0.9); scene.passTrain(); S.claim.all = e; ui.after = () => ui.banner(`The ${DECADES[e.decade].name} have gone home`, `All ten people came. +${fmt(e.gift)} coins`); },
   longBox(e, S) { S.desk = true; ui.toast('A lantern, and no date. Things like this go in a box of their own.'); },
@@ -48,17 +48,17 @@ const on = {
   end(e, S) { S.desk = true; audio.play('end'); ui.ending(0); saver.save(app.game); },
   bought(e, S) { audio.play('buy', 0.8); S.desk = true; S.shelves = true; ui.dog(); ui.pipe(); if (e.id === 'dog' && e.level === 1) ui.toast('This is Parcel. Give him one thing to smell and he digs up another of the same person\'s.'); if (e.id === 'tube' && e.level === 1) ui.toast('Click a shelf to choose what the tube takes first. It moves on by itself.'); if (e.id === 'lamp' && e.level === 1) ui.toast('Your pointer is the lamp now. Move it over the pile: buried tags glow. Click one to pull it out.'); },
   pointed(e, S) { S.shelves = true; ui.pipe(); if (!e.auto) audio.play('tick'); else if (!told) { told = true; ui.toast(`No more ${KINDS[e.from].name.toLowerCase()} on top. The tube has moved on to ${KINDS[e.kind].name.toLowerCase()}.`); } }, tubeDry(e, S) { ui.pipe(); S.shelves = true; },
-  notes(e, S) { S.notes = 'new'; audio.play('paper', 0.5); if (!app.game.errands.done) ui.toast('Two notes on the wall. The town is short of a few things. Pick one.'); },
+  notes(e, S) { if (e.gone) { S.notes = true; return; } S.notes = 'new'; audio.play('paper', 0.5); if (!app.game.errands.done) ui.toast('Two notes on the wall. Pick one, and mind what it gives you.'); },
   noteTaken(e, S) { audio.play('paper'); S.notes = true; ui.hideCard(); }, noteMore(e, S) { S.notes = S.notes || true; },
   noteDone(e, S) { audio.play('shelfUp', 0.9); S.notes = S.notes || true; const [who] = ASKS[e.note.kind][e.note.ask]; ui.toast(`${who} got their ${KINDS[e.note.kind].name.toLowerCase()}. ${e.note.gift === 'pay' ? `+${fmt(e.coins)} coins` : `${GIFTS[e.note.gift].name}!`}`); },
-  lightsOut() { ui.toast('The big lights go off.'); },
+  boostOver(e) { ui.toast(e.gift === 'lights' ? 'The big lights go off.' : 'The spare hands go home.'); },
   dogOff() { audio.play('dogOff'); ui.dog(); }, dogReady() { ui.dog(); audio.play('dog', 0.35); }, dogNothing() { audio.play('no'); ui.toast('Parcel looks at you. The rest of theirs is already up here.'); },
   dogBack(e, S) { audio.play('dog', 0.8); ui.dog(); S.show = e.id; scene.all = true; scene.wake(); },
 };
 
 app.sync = () => {
   const S = {}; for (const e of app.game.drain()) if (on[e.type]) on[e.type](e, S);
-  if (S.claim) ui.claim(S.claim); if (S.notes) ui.notes(S.notes === 'new');
+  if (S.claim) ui.claim(S.claim); if (S.all) ui.after = () => ui.banner('Everybody is home', 'Only the floor is left. Sweep over anything: it all comes along now.'); if (S.notes) ui.notes(S.notes === 'new');
   if (S.desk) ui.deskTab(); if (S.shelves) ui.shelves(); ui.top(); if (ui.tab === 'stores') ui.stores(); ui.hint();
   if (input.hover && input.hover.gone) { input.hover = null; ui.hideCard(); }
   if (S.shake !== undefined) { const b = $('boxes').children[S.shake]; if (b) b.classList.add('shake'); }

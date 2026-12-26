@@ -2,7 +2,7 @@
 import { P } from './owners-a.js';
 
 export const D1980 = [
-  P('Gary Pike', 'orange', 'wave', 'Pickle Sands', 'arcade champion', 's2 long n tash', 'Gary set the record in 1983, on the machine at the end of the pier. He used to phone up the arcade and ask the girl in the change booth if it was still there. After a year or so he was phoning up to talk to her. Then the pier fell in the sea. "She was on her day off," he says. "She\'s just parking the car."', [
+  P('Gary Pike', 'orange', 'wave', 'Pickle Sands', 'arcade champion', 's2 long n tash grin', 'Gary set the record in 1983, on the machine at the end of the pier. He used to phone up the arcade and ask the girl in the change booth if it was still there. After a year or so he was phoning up to talk to her. Then the pier fell in the sea. "She was on her day off," he says. "She\'s just parking the car."', [
     ['gameboy', 'Pocket electronic game', 'There\'s a score on the back in biro, with a date and "WITNESSED".', 1],
     ['purse', 'Sock full of coins', 'A sock full of ten pence pieces.', 1],
     ['jumper', 'Quilted jacket', 'There\'s a hole in the pocket, and the lining\'s full of tokens from the pier.', 0],
@@ -12,7 +12,7 @@ export const D1980 = [
     ['badge', 'Card of badges', 'Pinned to a bit of card. There\'s one from every pit in the valley and one in Italian.', 1],
     ['flask', 'Two-gallon flask', 'It holds two gallons. There\'s plaster stuck on it: "SOUP. Not tea. SOUP."', 0],
     ['spoon', 'Big ladle', 'Out of the pit canteen. There\'s a number stamped on the handle.', 0]]),
-  P('Pradeep Joshi', 'teal', 'star', 'Marrowbridge', 'corner shop owner', 's4 short k specs', 'In twenty-six years Pradeep shut the shop for one day. They went to the sea. He worried about the milk delivery till two o\'clock, and then they came home. His wife died in the autumn. He\'d like to finish the postcard, and he asks if you know what the weather was that day. You look it up for him. It was lovely.', [
+  P('Pradeep Joshi', 'teal', 'star', 'Marrowbridge', 'corner shop owner', 's4 short k specs soft', 'In twenty-six years Pradeep shut the shop for one day. They went to the sea. He worried about the milk delivery till two o\'clock, and then they came home. His wife died in the autumn. He\'d like to finish the postcard, and he asks if you know what the weather was that day. You look it up for him. It was lovely.', [
     ['notebook', 'Tick book', 'Who owes what. A lot of it\'s crossed out, with "forget it" at the side.', 1],
     ['jar', 'Sweet jar', 'There\'s one humbug left, and it isn\'t coming out.', 1],
     ['postcard', 'Unsent postcard', 'A beach. "Dear customers, the weather is", and then nothing.', 0],
@@ -22,7 +22,7 @@ export const D1980 = [
     ['sock', 'Stripy leg warmer', 'It\'s gone at the knee, and there\'s a number pinned on: "COUPLE 14. BEV + GEM".', 0],
     ['walkman', 'Personal stereo', 'The tape says "HOUR 15 ONWARDS. FAST ONES ONLY."', 1],
     ['hairband', 'Glitter hairband', 'Glitter. "LAST ONE STANDING" is on it in felt tip, and it\'s on you now as well.', 0]]),
-  P('Norman Tull', 'mustard', 'wave', 'Underhill', 'model railway builder', 's1 bald w specs', 'Norman built the whole line in his loft, every station. When Joyce got ill she couldn\'t manage the ladder, so he took it down and built it again in the bedroom, round the bed. It was five weeks\' work. "Joyce did the people," he says. He opens the tin and finds one for you. "That\'s her. She\'s waving."', [
+  P('Norman Tull', 'mustard', 'wave', 'Underhill', 'model railway builder', 's1 bald w specs soft', 'Norman built the whole line in his loft, every station. When Joyce got ill she couldn\'t manage the ladder, so he took it down and built it again in the bedroom, round the bed. It was five weeks\' work. "Joyce did the people," he says. He opens the tin and finds one for you. "That\'s her. She\'s waving."', [
     ['train', 'Model engine', 'A model engine. The number on it\'s been done with a brush of about three hairs.', 1],
     ['specs', 'Glasses with a lens clip', 'There\'s a magnifying lens on a rubber band, and a speck of signal-box paint on it.', 0],
     ['tin', 'Tin of tiny people', 'Little painted people, the size of a grain of rice. One of them\'s waving.', 1],
@@ -55,7 +55,7 @@ export const D1980 = [
 ];
 
 export const D1970 = [
-  P('Len Hobbs', 'green', 'crown', 'Ashlow', 'darts player', 's2 long n beard', 'Len needed double top for the county title. The whole pub was listening in on the telephone. He missed, but it was a bad line, and they\'d already started cheering. When he got home there was a cake. "It never seemed like the moment," he says. He tears one page out of the scorebook and gives you the rest to put in the bin.', [
+  P('Len Hobbs', 'green', 'crown', 'Ashlow', 'darts player', 's2 long n beard grin', 'Len needed double top for the county title. The whole pub was listening in on the telephone. He missed, but it was a bad line, and they\'d already started cheering. When he got home there was a cake. "It never seemed like the moment," he says. He tears one page out of the scorebook and gives you the rest to put in the bin.', [
     ['darts', 'Case of darts', 'Three darts. The flights are cut out of a cereal packet.', 1],
     ['mug', 'Pewter tankard', '"County Finalist." They\'ve left a space underneath.', 0],
     ['shirt', 'Enormous shirt', 'The iron-on letters on the back are coming off: LEN "THE ARROW" HOB', 0],
@@ -70,17 +70,17 @@ export const D1970 = [
     ['toolbox', 'Box of valves and wire', 'Valves in newspaper, solder, and the hinges off a wardrobe.', 1],
     ['hat', 'Knitted hat', 'It\'s big enough for a lot of hair. "MUM MADE THIS. TURN IT DOWN" is on the label.', 0],
     ['headphones', 'One-eared headphone', 'Half a pair, on a wooden handle, to hold up to one ear while the other record plays.', 1]]),
-  P('Hilda Frost', 'mustard', 'bell', 'Little Wending', 'telephonist', 's1 bun n specs', 'Every night at eleven a man rang the speaking clock from the same call box, just for the voice. Hilda started answering it herself. "At the third stroke," she\'d say, "and how are you this evening, Mr. Palmer?" They never met. She went to the funeral. "I had to tell them how I knew him," she says. "I said we were on the telephone."', [
+  P('Hilda Frost', 'mustard', 'bell', 'Little Wending', 'telephonist', 's1 bun n specs soft', 'Every night at eleven a man rang the speaking clock from the same call box, just for the voice. Hilda started answering it herself. "At the third stroke," she\'d say, "and how are you this evening, Mr. Palmer?" They never met. She went to the funeral. "I had to tell them how I knew him," she says. "I said we were on the telephone."', [
     ['headphones', 'Operator headset', 'An operator\'s headset. The ear pad\'s been covered again with a bit of cardigan.', 1],
     ['notebook', 'Directory of extensions', 'Numbers and names. One\'s underlined: "Box 4, 11 pm. ALWAYS ANSWER."', 1],
     ['cushion', 'Chair cushion', 'It says GPO EXCHANGE underneath. The cover\'s been turned to get some more use out of it.', 0],
     ['tin', 'Tin of violet sweets', 'Violet sweets. "For the voice" is on the lid, and "one for Mr. Palmer".', 0]]),
-  P('Dennis Cobb', 'teal', 'crown', 'Copperhill', 'pub quizmaster', 's2 short n specs tash', 'Dennis\'s mum knitted the scarf the last winter she was alive, and every time the shop ran out she went on in something else. He never knew if he\'d lost it in the pub or on the train. So he put it in the quiz. Number forty, every single week. He finds the card, gets his pencil out and puts a tick on it.', [
+  P('Dennis Cobb', 'teal', 'crown', 'Copperhill', 'pub quizmaster', 's2 short n specs tash soft', 'Dennis\'s mum knitted the scarf the last winter she was alive, and every time the shop ran out she went on in something else. He never knew if he\'d lost it in the pub or on the train. So he put it in the quiz. Number forty, every single week. He finds the card, gets his pencil out and puts a tick on it.', [
     ['cards', 'Stack of question cards', 'Quiz questions. Number 40 is "Who has got my scarf?"', 1],
     ['mic', 'Small microphone', 'Crisps in the grille. "TESTING" is scratched on the side.', 1],
     ['scarf', 'Long scarf', 'Twelve feet long, and it\'s in about eleven different wools.', 0],
     ['pen', 'Thirty short pencils', 'Pub pencils in a rubber band. They\'ve all been chewed.', 1]]),
-  P('Dolores Vega', 'plum', 'sun', 'Ashlow', 'circus acrobat', 's3 bun k', 'Dolores was the top of a pyramid of seven. That was her brothers, two uncles and a man called Keith. She got off the circus train to buy some oranges, and it left. It took her four months to catch them up, and by then they\'d put Keith on top. "He\'d lost weight for it," she says. "I hadn\'t the heart. I took up the trapeze."', [
+  P('Dolores Vega', 'plum', 'sun', 'Ashlow', 'circus acrobat', 's3 bun k grin', 'Dolores was the top of a pyramid of seven. That was her brothers, two uncles and a man called Keith. She got off the circus train to buy some oranges, and it left. It took her four months to catch them up, and by then they\'d put Keith on top. "He\'d lost weight for it," she says. "I hadn\'t the heart. I took up the trapeze."', [
     ['slipper', 'Soft slipper', 'Soft, with chalk on the sole and a footprint on the top, from whoever stood on her.', 1],
     ['poster', 'Rolled poster', '"THE FLYING FAMILY." There are seven of them, and someone\'s drawn glasses on the top one.', 1],
     ['bag', 'Net bag', 'A string bag. Orange peel, and a circus train timetable with one stop underlined twice.', 0],
@@ -100,7 +100,7 @@ export const D1970 = [
     ['torch', 'Big torch', 'A big rubber one. There\'s a label on it: "Loch, NIGHT watch". The bulb\'s off a car.', 1],
     ['boot', 'Wader', 'There\'s a bicycle patch on the knee, and lake weed in the foot.', 0],
     ['tin', 'Tin of oatcakes', 'Oatcakes. Under them there\'s a child\'s drawing: a hump, a hump, a head.', 0]]),
-  P('Lionel Hart', 'green', 'star', 'Great Wending', 'inventor', 's1 long w specs', 'Lionel made an umbrella that would shout if you left it behind. It was very good on the bench. On the train it went off in a tunnel, and four people pulled the emergency cord. "Five pounds each, the fines were," he says. "I paid all four." He presses something on the handle. You both wish he hadn\'t.', [
+  P('Lionel Hart', 'green', 'star', 'Great Wending', 'inventor', 's1 long w specs grin', 'Lionel made an umbrella that would shout if you left it behind. It was very good on the bench. On the train it went off in a tunnel, and four people pulled the emergency cord. "Five pounds each, the fines were," he says. "I paid all four." He presses something on the handle. You both wish he hadn\'t.', [
     ['umbrella', 'Umbrella with an aerial', 'There\'s an aerial on it, and a battery in the handle, and a switch marked DON\'T.', 1],
     ['spanner', 'Adjustable spanner', 'The jaws have been filed down to fit something small, about the size of an umbrella rib.', 1],
     ['letter', 'Letter from the patent office', 'The Patent Office is returning his drawings, for the seventh time.', 1],
@@ -138,7 +138,7 @@ export const D1960 = [
     ['cards', 'Worn picture cards', 'They\'ve gone as soft as cloth. There\'s a train fare tucked in the box.', 1],
     ['scarf', 'Fringed shawl', 'It smells of chip fat and the pier. The sign\'s pinned inside: MADAME VERA, SEES ALL.', 0],
     ['teacup', 'Cup with leaves in', 'It\'s got the meanings printed round the inside, for whoever\'s holding it.', 1]]),
-  P('Desmond Pyle', 'blue', 'fish', 'Coldharbour', 'deep-sea diver', 's2 bald n beard', 'You couldn\'t see your hand down there, so Desmond did it all by touch. Anchors, chains, a piano once. Once it was a lad who\'d gone in off the wall, and he held on to him till they got the winch down. He\'s never told his wife. "He was called Peter," he says. He\'s not told anyone. He tells you, because you\'ve got a counter.', [
+  P('Desmond Pyle', 'blue', 'fish', 'Coldharbour', 'deep-sea diver', 's2 bald n beard soft', 'You couldn\'t see your hand down there, so Desmond did it all by touch. Anchors, chains, a piano once. Once it was a lad who\'d gone in off the wall, and he held on to him till they got the winch down. He\'s never told his wife. "He was called Peter," he says. He\'s not told anyone. He tells you, because you\'ve got a counter.', [
     ['helmet', 'Brass diving helmet', 'Brass and glass. There\'s a tally scratched on the inside.', 1],
     ['boot', 'Lead-soled boot', 'The sole\'s made of lead. It takes you two hands.', 1],
     ['jumper', 'Oiled jumper', 'A diver\'s. The elbows have been darned by two different people.', 0],
@@ -148,7 +148,7 @@ export const D1960 = [
     ['glove', 'Long bright glove', 'For stopping traffic. One of the fingers has been squeezed out of shape by a small hand.', 1],
     ['flask', 'Small flask', 'Cocoa. There are two cups, and one of them\'s a child\'s.', 0],
     ['umbrella', 'Child-sized umbrella', 'A child\'s one. The name tape says SIMON, CLASS 3.', 0]]),
-  P('Desiree Blanc', 'red', 'key', 'Dunmere', 'jazz trumpeter', 's5 turban', 'Nobody would rent Desiree a room. So when the club shut at four she used to ride the milk train, up and down, till it got light. The guard never asked to see a ticket. He\'d sit at the far end, and she\'d play to him, quietly, with her hat over the horn. She\'d like to know his name. You find it in the old staff book. Albert.', [
+  P('Desiree Blanc', 'red', 'key', 'Dunmere', 'jazz trumpeter', 's5 turban soft', 'Nobody would rent Desiree a room. So when the club shut at four she used to ride the milk train, up and down, till it got light. The guard never asked to see a ticket. He\'d sit at the far end, and she\'d play to him, quietly, with her hat over the horn. She\'d like to know his name. You find it in the old staff book. Albert.', [
     ['trumpet', 'Trumpet', 'There\'s a dent in it, and some hat felt caught in the rim.', 1],
     ['score', 'Hand-ruled music', 'She\'s ruled it by hand. At the top it says "milk train, slow, don\'t wake anyone".', 1],
     ['heel', 'Dancing shoe', 'It\'s been resoled twice. There\'s a club\'s matchbook in the toe: "Closes 4 am".', 0],
@@ -161,7 +161,7 @@ export const D1960 = [
 ];
 
 export const D1950 = [
-  P('Edith Marrable', 'blue', 'bell', 'Great Wending', 'bell ringer', 's1 bun w', 'In 1953 Edith was eleven, and she rang for the Coronation because Mr. Tims had done his shoulder. Nobody had told her you let go. It took her up eighteen feet and she could see over the wall: the whole street, all the tables, her mum counting spoons. "I\'ve been to Venice," she says. "It wasn\'t a patch on that."', [
+  P('Edith Marrable', 'blue', 'bell', 'Great Wending', 'bell ringer', 's1 bun w grin', 'In 1953 Edith was eleven, and she rang for the Coronation because Mr. Tims had done his shoulder. Nobody had told her you let go. It took her up eighteen feet and she could see over the wall: the whole street, all the tables, her mum counting spoons. "I\'ve been to Venice," she says. "It wasn\'t a patch on that."', [
     ['glove', 'Leather palm glove', 'A small one. There\'s a shiny burn right across the palm.', 1],
     ['bell', 'Handbell', 'For practising at home. There\'s a sock tied round the clapper.', 1],
     ['hairband', 'School ribbon', 'There\'s bell oil on it, and a bit of rope fluff.', 0],
@@ -171,7 +171,7 @@ export const D1950 = [
     ['rope', 'Coil of rope', 'A climbing rope. There\'s a bit of oak bark still caught in the knot.', 1],
     ['tin', 'Tobacco tin', 'Full of acorns, and they\'ve all got numbers on. The lid says "off the old lad".', 0],
     ['boot', 'Spiked boot', 'Spikes on the inside of the foot, for climbing.', 1]]),
-  P('Winston Clarke', 'mustard', 'star', 'Tollgate', 'new arrival', 's5 bowler k', 'Winston was twenty-one. The boat train got in at six in the morning, and he went to find a cup of tea, and when he came back the case had gone. His mother had packed it. He took a job on this railway so that he could look out for it. "Thirty-eight years," he says. He undoes her knots himself. It takes a while.', [
+  P('Winston Clarke', 'mustard', 'star', 'Tollgate', 'new arrival', 's5 bowler k soft', 'Winston was twenty-one. The boat train got in at six in the morning, and he went to find a cup of tea, and when he came back the case had gone. His mother had packed it. He took a job on this railway so that he could look out for it. "Thirty-eight years," he says. He undoes her knots himself. It takes a while.', [
     ['suitcase', 'Best suitcase', 'A boat label, and a lot of string. Every knot\'s been done twice. "Mama tied this."', 1],
     ['letter', 'Folded address', 'An address on airmail paper. "Say that Cousin Roy sent you. Wear your hat."', 1],
     ['tie', 'Good silk tie', 'Silk, pressed, with the pin still in. The shop was in Kingston. "For the interview."', 0],
@@ -181,7 +181,7 @@ export const D1950 = [
     ['sign', 'Card for the window', '"ROOMS. ANYBODY." One corner\'s been cut by glass.', 1],
     ['teapot', 'Teapot for eight', 'It does eight cups. There\'s a list tied on: who\'s in which room, and who takes sugar.', 0],
     ['slipper', 'Quilted slipper', 'There\'s felt glued to the bottom, so the lodgers won\'t hear it on the stairs.', 0]]),
-  P('Cyril Penrose', 'red', 'wave', 'Gullhaven', 'Punch and Judy man', 's2 flat n tash', 'Cyril did Punch and Judy on the beach for forty summers. When he had his stroke he couldn\'t speak at all. His daughter tried everything, and in the end she put Mr. Punch on his hand. "That\'s the way to do it!" he said. He did all his talking like that for six years. "He was a lot ruder than Dad," she says. "We got to like it."', [
+  P('Cyril Penrose', 'red', 'wave', 'Gullhaven', 'Punch and Judy man', 's2 flat n tash grin', 'Cyril did Punch and Judy on the beach for forty summers. When he had his stroke he couldn\'t speak at all. His daughter tried everything, and in the end she put Mr. Punch on his hand. "That\'s the way to do it!" he said. He did all his talking like that for six years. "He was a lot ruder than Dad," she says. "We got to like it."', [
     ['puppet', 'Hook-nosed puppet', 'Mr. Punch. He\'s been painted again and again, and he fits a big hand.', 1],
     ['whistle', 'Tiny reed whistle', 'The bit you put in your mouth to do the voice. It\'s been boiled.', 1],
     ['sausages', 'String of cloth sausages', 'For the crocodile. The stitching\'s been done over a few times.', 1],
@@ -196,7 +196,7 @@ export const D1950 = [
     ['purse', 'Leather coin bag', 'It\'s shiny inside, from the coins.', 1],
     ['cap', 'Badge cap', 'There\'s a bus ticket tucked in the band. "Upstairs, Friday" is written on it.', 1],
     ['sandwich', 'Waxed paper parcel', 'Waxed paper. "STAN. Cheese. Eat it YOURSELF this time."', 0]]),
-  P('Hetty Loom', 'plum', 'rose', 'Marrowbridge', 'dressmaker', 's1 bun k specs', 'It was a wedding dress. The girl\'s young man was killed that week, and she never came for it, and Hetty never sent a bill. She kept it in tissue for forty years. "Then I came in with a photo of my gran," says the woman at the window. "Hetty went upstairs and got it. It wanted an inch off the hem. She did it with me stood on the table."', [
+  P('Hetty Loom', 'plum', 'rose', 'Marrowbridge', 'dressmaker', 's1 bun k specs soft', 'It was a wedding dress. The girl\'s young man was killed that week, and she never came for it, and Hetty never sent a bill. She kept it in tissue for forty years. "Then I came in with a photo of my gran," says the woman at the window. "Hetty went upstairs and got it. It wanted an inch off the hem. She did it with me stood on the table."', [
     ['scissors', 'Heavy shears', 'Dressmaker\'s shears. The handles have been bound with ribbon.', 1],
     ['sewing', 'Button tin', 'Buttons. There are six pearl ones in a twist of paper, marked "hers".', 1],
     ['tape', 'Tape measure', 'A dressmaker\'s. The numbers have worn off round about the waist.', 1],

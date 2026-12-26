@@ -92,8 +92,9 @@ export class Input {
   // Drawn over the pile: the armful, the lamp and the ring around what you would pick up.
   draw(g) {
     const { game, scene } = this.app; const [x, y] = this.at;
-    if (this.sweeping && game.hand) { g.strokeStyle = 'rgba(255,224,138,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, game.val('reach'), 0, 7); g.stroke(); scene.drawArmful(g, game.hand.ids, x, y); const n = game.hand.ids.length; const { cap } = game; const full = n >= cap; g.font = '18px "Hammersmith One"'; g.textAlign = 'center'; const s = full ? 'Full!' : `${n} of ${cap}`; const w = g.measureText(s).width + 18; g.fillStyle = full ? '#c9402e' : '#0a1f1f'; g.beginPath(); g.roundRect(x - w / 2, y + 24, w, 25, 6); g.fill(); g.fillStyle = '#ffe9b0'; g.fillText(s, x, y + 43); return; }
-    if (game.errands.lights > 0) scene.drawLamp(g, x, y, 0, game.glows(430, 500)); else if (game.up.lamp && this.wasPile && !this.app.ui.modalOpen) scene.drawLamp(g, x, y, game.val('lamp'), game.glows(x, y));
+    if (game.errands.lights > 0) scene.drawLights(g, game.heap.items.filter((it) => it.tagged >= 0 && !it.gone && game.lit(it)));
+    if (this.sweeping && game.hand) { g.strokeStyle = 'rgba(255,224,138,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, game.arm, 0, 7); g.stroke(); scene.drawArmful(g, game.hand.ids, x, y); const n = game.hand.ids.length; const { cap } = game; const full = n >= cap; g.font = '18px "Hammersmith One"'; g.textAlign = 'center'; const s = game.everybody ? String(n) : full ? 'Full!' : `${n} of ${cap}`; const w = g.measureText(s).width + 18; g.fillStyle = full ? '#c9402e' : '#0a1f1f'; g.beginPath(); g.roundRect(x - w / 2, y + 24, w, 25, 6); g.fill(); g.fillStyle = '#ffe9b0'; g.fillText(s, x, y + 43); return; }
+    if (!game.errands.lights && game.up.lamp && this.wasPile && !this.app.ui.modalOpen) scene.drawLamp(g, x, y, game.val('lamp'), game.glows(x, y));
     if (this.hover && !this.hover.gone) scene.ring(g, this.hover);
   }
 }

@@ -25,7 +25,10 @@ export class Game {
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   drain() { const e = this.events; this.events = []; return e; }
   val(id) { return upgrade(id).vals[this.up[id]]; }
-  get cap() { return this.val('hands') * (this.errands.strong > 0 ? 2 : 1); } // how much an armful holds right now
+  get everybody() { return this.peopleDone === OWNERS.length; } // all home: only the floor is left
+  get cap() { return this.everybody ? RULES.lastArms : this.val('hands') * (this.errands.strong > 0 ? 2 : 1); } // how much an armful holds right now
+  get arm() { return this.everybody ? RULES.lastReach : this.val('reach'); }
+  get kindsAtOnce() { return this.everybody || this.errands.strong > 0 ? KINDS.length : this.val('trolley'); }
   get left() { return TOTAL - this.shelves.reduce((a, b) => a + b, 0) - Object.keys(this.solved).length * BOX - (this.ended ? PASSENGER.things.length : 0); }
   get peopleDone() { return Object.keys(this.solved).length; }
   decadeDone(d) { return OWNERS.filter((o) => o.decade === d && this.solved[o.id]).length; }
@@ -44,7 +47,7 @@ export class Game {
     pay = Math.max(ids.length, Math.round(pay)); this.pay(pay);
     this.emit('shelved', { ids, pay, how, full: mult > 1 });
     levels.forEach((l, k) => { if (this.shelfLevel(k) > l) this.emit('shelfUp', { kind: k, level: this.shelfLevel(k) }); });
-    this.errands.shelved(ids, pay, how); this.errands.offer(); this.checkEnd(); return pay;
+    this.errands.shelved(ids, pay); this.errands.offer(); this.checkEnd(); return pay;
   }
 
   // ------------------------------------------------------------ sweeping up ordinary things
@@ -67,19 +70,20 @@ export class Game {
 
   sweep(x, y) {
     const h = this.hand; if (!h) return 0; const full = h.ids.length >= this.cap;
-    if (!full && h.kinds.length < this.val('trolley')) { const t = this.heap.topAt(x, y); if (t && t.kind >= 0 && !h.kinds.includes(t.kind)) h.kinds.push(t.kind); }
-    const got = full ? 0 : this.pickUp(this.heap.reach(x, y, this.val('reach'), (it) => h.kinds.includes(it.kind)));
+    if (!full && h.kinds.length < this.kindsAtOnce) { const t = this.heap.topAt(x, y); if (t && t.kind >= 0 && !h.kinds.includes(t.kind)) h.kinds.push(t.kind); }
+    const got = full ? 0 : this.pickUp(this.heap.reach(x, y, this.arm, (it) => h.kinds.includes(it.kind)));
     // Pockets have room even when the arms are full. They take what lies open first, then what is buried right under the path, and only from the years being worked on.
-    const room = this.val('desk') - h.tags; if (room > 0) for (const it of this.heap.reach(x, y, this.val('reach'), (t) => t.tagged >= 0 && this.wanted(t), true).slice(0, room)) { h.tags++; this.fetch(it.id, 'sweep'); }
+    const room = (this.everybody ? PASSENGER.things.length : this.val('desk')) - h.tags; if (room > 0) for (const it of this.heap.reach(x, y, this.val('reach'), (t) => t.tagged >= 0 && this.wanted(t), true).slice(0, room)) { h.tags++; this.fetch(it.id, 'sweep'); }
     return got;
   }
 
   // Brings a tagged thing up from the pile without asking whether a hand could reach it. Lantern things go straight to the long box.
-  fetch(id, how) { const falls = this.heap.take([id]); const lantern = this.thing(id).owner === PASSENGER_ID; (lantern ? this.long : this.desk).push(id); this.emit('took', { id, to: lantern ? 'long' : 'desk', how }); if (lantern) this.checkEnd(); this.fell(falls); this.noticeLong(id); }
+  fetch(id, how) { const falls = this.heap.take([id]); const lantern = this.thing(id).owner === PASSENGER_ID; (lantern ? this.long : this.desk).push(id); this.emit('took', { id, to: lantern ? 'long' : 'desk', how }); this.errands.tagOut(); if (lantern) this.checkEnd(); this.fell(falls); this.noticeLong(id); }
 
   endSweep() {
-    const h = this.hand; if (!h) return 0; this.hand = null; const n = h.ids.length; const full = n >= this.cap; if (this.errands.strong > 0) this.errands.strong--;
+    const h = this.hand; if (!h) return 0; this.hand = null; const n = h.ids.length; const full = n >= this.cap;
     this.stats.armfuls++; if (full) this.stats.full++; this.stats.bestArmful = Math.max(this.stats.bestArmful, n);
+    this.errands.armful(); // before the shelves: a boost that this armful wins starts with the next one
     const pay = this.shelve(h.ids, full ? this.val('neat') : 1, 'hand'); this.stats.bestPay = Math.max(this.stats.bestPay, pay);
     if (this.step === 0 && this.stats.armfuls >= 2) this.step = 1; return pay;
   }
@@ -91,9 +95,16 @@ export class Game {
     const r = this.glowReach; return r > 0 && px !== undefined && this.lit(it) && Math.hypot(it.x - px, it.y - py) <= r;
   }
 
-  // The lamp shows only the years being worked on: the newest that somebody still misses things from, and the ten before.
+  // The lamp and the pockets look at the newest years that still lie in the pile and the ten before, so they never wait for
+  // the last person of a decade. They stay near the years being worked on, or the desk would fill with things for much later.
   get front() { const d = DECADES.findIndex((_, i) => this.decadeDone(i) < 10); return d < 0 ? DECADES.length : d; }
-  lit(it) { return it.decade <= this.front + 1; }
+  get deepest() {
+    if (this.deepKey === this.heap.version && this.deepFront === this.front) return this.deep; let d = DECADES.length; for (const it of this.heap.items) if (it.tagged >= 0 && !it.gone && it.decade < d && this.thing(it.id).owner !== PASSENGER_ID) d = it.decade;
+    this.deepKey = this.heap.version; this.deepFront = this.front; this.deep = Math.min(d + RULES.ahead, this.front + RULES.aheadMost); return this.deep;
+  }
+  lit(it) { return it.decade <= this.deepest; }
+  // Whether the pockets have nothing left to bring until somebody on the desk is found.
+  get pocketsDry() { return this.up.desk > 0 && !this.everybody && !this.heap.items.some((it) => it.tagged >= 0 && !it.gone && this.thing(it.id).owner !== PASSENGER_ID && this.lit(it)); }
   wanted(it) { return this.lit(it) || (this.thing(it.id).owner === PASSENGER_ID && this.heap.exposed(it)); }
 
   // How far from the pointer buried tags glow. The big lights reach the whole pile.
@@ -140,6 +151,9 @@ export class Game {
   // are always one person's (marks.js), so a wrong box always has one.
   clash(list) { const l = this.label(list); const mark = Object.keys(l).find((k) => l[k].length > 1); return mark ? { mark, says: l[mark] } : null; }
 
+  // The one thing that does not go with the other three, or -1.
+  odd(list) { const l = list.filter((id) => !this.clash(list.filter((x) => x !== id))); return list.length === BOX && this.clash(list) && l.length === 1 ? l[0] : -1; }
+
   // Ties up a full box. Right: its owner comes. Wrong: you hear what does not agree, and whoever has two or more things in it
   // loses the first-time bonus. The bonus belongs to the person, not to the box.
   tie(n) {
@@ -148,13 +162,13 @@ export class Game {
     const best = Number(Object.keys(count).sort((x, y) => count[y] - count[x])[0]); const wrong = b.things.filter((id) => this.thing(id).owner !== best);
     if (wrong.length) {
       const lost = Object.keys(count).map(Number).filter((o) => count[o] > 1 && !this.fumbled.includes(o)); this.stats.tangled++; this.fumbled.push(...lost);
-      this.emit('tangled', { box: n, clash: this.clash(b.things), lost: lost.length > 0 }); return false;
+      this.emit('tangled', { box: n, clash: this.clash(b.things), odd: this.odd(b.things), lost: lost.length > 0 }); return false;
     }
     const o = OWNERS[best]; const first = !this.fumbled.includes(best); const before = this.decadeDone(o.decade);
     this.solved[best] = { first, at: Math.round(this.time) }; if (first) this.stats.first++;
     const tip = Math.round(this.tipFor(o.decade) * (first ? RULES.firstTry : 1)); this.pay(tip);
     const things = b.things; b.things = []; if (this.step < 4) this.step = 4;
-    this.emit('claimed', { owner: best, tip, first, box: n, things });
+    this.emit('claimed', { owner: best, tip, first, box: n, things, everybody: this.everybody });
     if (before + 1 === DECADES[o.decade].owners.length) { const gift = Math.round(RULES.dayDone * 10 * AGE_PAY[o.decade] * this.val('wage')); this.pay(gift); this.emit('decade', { decade: o.decade, gift }); }
     this.errands.offer(); this.checkEnd(); return true;
   }
@@ -188,7 +202,7 @@ export class Game {
   }
 
   tick(dt) {
-    if (this.ended) return; this.time += dt; this.errands.tick(dt);
+    if (this.ended) return; this.time += dt;
     if (this.dog.trip > 0) {
       this.dog.trip -= dt;
       if (this.dog.trip <= 0) {

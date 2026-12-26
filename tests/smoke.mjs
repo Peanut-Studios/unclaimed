@@ -45,7 +45,7 @@ const play = (until, max) => page.evaluate(([goal, ms]) => {
   const at = (type, x, y) => { const el = document.elementFromPoint(x + box.left, y + box.top) || document.body; el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x + box.left, clientY: y + box.top, button: 0, pointerId: 1 })); return el; };
   const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; };
   const press = (el) => { const [x, y] = mid(el); const hit = document.elementFromPoint(x + box.left, y + box.top); if (hit !== el && !el.contains(hit)) { missed = `${el.className || el.id} is covered by ${hit && (hit.id || hit.className)}`; return; } at('pointerdown', x, y); at('pointerup', x, y); hit.click(); };
-  const tab = (t) => { if (__pw.app.ui.tab !== t) press(document.querySelector(`[data-tab=${t}]`)); }; const q = (s) => document.querySelector(s); const place = (to) => (to === 'pile' ? [420, 560] : mid(q(to === 'desk' ? '#deskHead' : to === 'long' ? '#long p' : `[data-box="${to}"] .label`)));
+  const tab = (t) => { if (__pw.app.ui.tab !== t) press(document.querySelector(`[data-tab=${t}]`)); }; const q = (s) => document.querySelector(s); const place = (to) => (to === 'pile' ? [420, 560] : mid(q(to === 'desk' ? '#deskHead' : to === 'long' ? '#long .slots' : `[data-box="${to}"] .label`)));
   const held = (id) => { const t = q(`[data-thing="${id}"]`); t.scrollIntoView({ block: 'nearest' }); return t; };
   while (!missed && performance.now() - t0 < ms) {
     if (__pw.app.ui.claimOpen) { press(q('[data-act=closeClaim]')); if (goal === 'claim') return { done: true }; } if (g.left <= goal || g.longReady) return { done: true };
